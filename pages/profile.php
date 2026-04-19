@@ -2,22 +2,43 @@
 session_start();
 require_once '../config/db.php';
 
-// التأكد من أن المستخدم مسجل الدخول
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");
     exit();
 }
+
+$user_id = $_SESSION['user_id'];
+$stmt = $pdo->prepare("SELECT email, phone, is_active, created_at, profile_image FROM users WHERE id = ?");
+$stmt->execute([$user_id]);
+$userData = $stmt->fetch();
+
+$memberSince = $userData ? date('M Y', strtotime($userData['created_at'])) : "N/A";
+$currentStatus = ($userData && $userData['is_active'] == 1) ? 'Active' : 'Inactive';
+$statusClass = ($userData && $userData['is_active'] == 1) ? 'bg-success' : 'bg-danger';
+
+$profilePic = !empty($userData['profile_image']) && file_exists("../assets/uploads/" . $userData['profile_image']) 
+              ? "../assets/uploads/" . $userData['profile_image'] 
+              : null;
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Profile - IT Helpdesk</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/dashboard.css">
+    <style>
+        .profile-img-container { 
+            width: 120px; height: 120px; margin: 0 auto 15px; 
+            border-radius: 50%; overflow: hidden; background-color: #f8f9fa;
+            border: 4px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+        }
+        .profile-img-container img { width: 100%; height: 100%; object-fit: cover; }
+        .nav-tabs .nav-link { color: #6c757d; border: none; border-bottom: 2px solid transparent; }
+        .nav-tabs .nav-link.active { color: #0d6efd; border: none; border-bottom: 2px solid #0d6efd; background: none; }
+    </style>
 </head>
 <body class="bg-light">
 
@@ -34,20 +55,22 @@ if (!isset($_SESSION['user_id'])) {
                 <div class="col-md-4 mb-4">
                     <div class="card border-0 shadow-sm text-center p-4 rounded-4 h-100">
                         <div class="card-body">
-                            <div class="mb-3">
-                                <i class="fas fa-user-circle fa-6x text-primary"></i>
+                            <div class="profile-img-container d-flex align-items-center justify-content-center">
+                                <?php if ($profilePic): ?>
+                                    <img src="<?php echo $profilePic; ?>" alt="Profile">
+                                <?php else: ?>
+                                    <i class="fas fa-user fa-4x text-secondary"></i>
+                                <?php endif; ?>
                             </div>
-                            <h5 class="fw-bold"><?php echo htmlspecialchars($_SESSION['user_name']); ?></h5>
-                            <p class="text-muted small">
-                                <span class="badge bg-light text-primary border border-primary px-3 py-2">
-                                    <i class="fas fa-id-badge me-1"></i>
-                                    <?php echo ($_SESSION['role_id'] == 1) ? 'Administrator' : 'Staff Member'; ?>
-                                </span>
-                            </p>
+                            
+                            <h5 class="fw-bold mt-2"><?php echo htmlspecialchars($_SESSION['user_name']); ?></h5>
+                            <span class="badge bg-light text-primary border border-primary px-3 py-2 mb-3">
+                                <?php echo ($_SESSION['role_id'] == 1) ? 'Administrator' : 'Staff Member'; ?>
+                            </span>
                             <hr class="my-4 opacity-50">
                             <div class="text-start small">
-                                <p class="mb-1 text-muted">Member since: 2026</p>
-                                <p class="mb-0 text-muted">Status: <span class="text-success">Active</span></p>
+                                <p class="mb-2 text-muted"><i class="fas fa-calendar-alt me-2"></i>Member since: <strong><?php echo $memberSince; ?></strong></p>
+                                <p class="mb-0 text-muted"><i class="fas fa-signal me-2"></i>Status: <span class="badge <?php echo $statusClass; ?> bg-opacity-10 <?php echo str_replace('bg-', 'text-', $statusClass); ?>"><?php echo $currentStatus; ?></span></p>
                             </div>
                         </div>
                     </div>
@@ -57,15 +80,11 @@ if (!isset($_SESSION['user_id'])) {
                     <div class="card border-0 shadow-sm rounded-4 h-100">
                         <div class="card-header bg-white border-0 pt-3 px-4">
                             <ul class="nav nav-tabs card-header-tabs" id="profileTabs" role="tablist">
-                                <li class="nav-item">
-                                    <button class="nav-link active fw-bold px-4" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button">
-                                        <i class="fas fa-user-edit me-2"></i>Personal Info
-                                    </button>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active fw-bold px-4" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab">Personal Info</button>
                                 </li>
-                                <li class="nav-item">
-                                    <button class="nav-link fw-bold px-4" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button">
-                                        <i class="fas fa-shield-alt me-2"></i>Security
-                                    </button>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link fw-bold px-4" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button" role="tab">Security</button>
                                 </li>
                             </ul>
                         </div>
@@ -73,16 +92,24 @@ if (!isset($_SESSION['user_id'])) {
                         <div class="card-body p-4">
                             <div class="tab-content" id="profileTabsContent">
                                 
-                                <div class="tab-pane fade show active" id="info" role="tabpanel">
-                                    <form action="../actions/update_profile.php" method="POST">
+                                <div class="tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info-tab">
+                                    <form action="../actions/update_profile.php" method="POST" enctype="multipart/form-data">
                                         <div class="row g-3">
+                                            <div class="col-md-12 mb-3">
+                                                <label class="form-label small fw-bold text-muted">Update Profile Image</label>
+                                                <input type="file" name="profile_image" class="form-control bg-light border-0">
+                                            </div>
                                             <div class="col-md-6">
                                                 <label class="form-label small fw-bold">Full Name</label>
                                                 <input type="text" name="name" class="form-control bg-light border-0 py-2" value="<?php echo htmlspecialchars($_SESSION['user_name']); ?>">
                                             </div>
                                             <div class="col-md-6">
                                                 <label class="form-label small fw-bold">Email Address</label>
-                                                <input type="email" name="email" class="form-control bg-light border-0 py-2" placeholder="your-email@company.com">
+                                                <input type="email" name="email" class="form-control bg-light border-0 py-2" value="<?php echo htmlspecialchars($userData['email'] ?? ''); ?>">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-bold">Phone Number</label>
+                                                <input type="text" name="phone" class="form-control bg-light border-0 py-2" value="<?php echo htmlspecialchars($userData['phone'] ?? ''); ?>">
                                             </div>
                                             <div class="col-md-12 mt-4 text-end">
                                                 <button type="submit" class="btn btn-primary px-5 shadow-sm">Save Changes</button>
@@ -91,16 +118,21 @@ if (!isset($_SESSION['user_id'])) {
                                     </form>
                                 </div>
                                 
-                                <div class="tab-pane fade" id="security" role="tabpanel">
+                                <div class="tab-pane fade" id="security" role="tabpanel" aria-labelledby="security-tab">
                                     <form action="../actions/update_password.php" method="POST">
                                         <div class="row g-3">
                                             <div class="col-md-12">
-                                                <label class="form-label small fw-bold text-muted">New Password</label>
-                                                <input type="password" name="new_password" class="form-control bg-light border-0 py-2" placeholder="Enter new password">
+                                                <label class="form-label small fw-bold">Current Password</label>
+                                                <input type="password" name="current_password" class="form-control bg-light border-0 py-2" placeholder="Required to make changes" required>
                                             </div>
-                                            <div class="col-md-12">
-                                                <label class="form-label small fw-bold text-muted">Confirm Password</label>
-                                                <input type="password" name="confirm_password" class="form-control bg-light border-0 py-2" placeholder="Confirm new password">
+                                            <hr class="my-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-bold">New Password</label>
+                                                <input type="password" name="new_password" class="form-control bg-light border-0 py-2" placeholder="Minimum 8 characters" required>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-bold">Confirm New Password</label>
+                                                <input type="password" name="confirm_password" class="form-control bg-light border-0 py-2" placeholder="Repeat new password" required>
                                             </div>
                                             <div class="col-md-12 mt-4 text-end">
                                                 <button type="submit" class="btn btn-danger px-5 shadow-sm">Update Password</button>
@@ -116,15 +148,12 @@ if (!isset($_SESSION['user_id'])) {
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
 <script>
-    document.getElementById('sidebarCollapse').addEventListener('click', function() {
-        const sidebar = document.getElementById('sidebar');
-        const content = document.getElementById('content');
-        sidebar.classList.toggle('hidden');
-        content.classList.toggle('expanded');
+    // Toggle Sidebar Script
+    document.getElementById('sidebarCollapse')?.addEventListener('click', function() {
+        document.getElementById('sidebar').classList.toggle('hidden');
+        document.getElementById('content').classList.toggle('expanded');
     });
 </script>
-
 </body>
 </html>
