@@ -1,18 +1,77 @@
-      body {
-        background-color: #f8f9fa; 
-           }
-        .sidebar { 
-          height: 100vh; 
-          background: #212529;
-          color: white;
-          position: fixed;
-          width: 250px; 
-        }
-        .main-content {
-           margin-left: 250px;
-          padding: 20px; 
-          }
-        .card-stats {
-           border-left: 5px solid #007bff; 
-          }
-  
+/* Sidebar Settings */
+:root {
+    --sidebar-width: 260px;
+    --sidebar-collapsed-width: 70px;
+    --dark-bg: #1e1e2d;
+    --accent-blue: #3699ff;
+}
+
+body {
+    background-color: #f4f7f6;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow-x: hidden;
+}
+
+#sidebar {
+    width: var(--sidebar-width);
+    min-height: 100vh;
+    background: var(--dark-bg);
+    transition: all 0.3s ease;
+    position: fixed;
+    z-index: 1000;
+}
+
+/* حالة الإخفاء الكامل (Mobile or Toggle) */
+#sidebar.hidden {
+    margin-left: calc(-1 * var(--sidebar-width));
+}
+
+.main-content {
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+    transition: all 0.3s ease;
+}
+
+.main-content.expanded {
+    margin-left: 0;
+    width: 100%;
+}
+
+/* Nav Links Styling */
+.nav-link {
+    color: #a2a3b7 !important;
+    padding: 12px 20px;
+    margin-bottom: 5px;
+    border-radius: 8px !important;
+    transition: all 0.2s;
+}
+
+.nav-link:hover, .nav-link.active {
+    background: #2c2c3d !important;
+    color: white !important;
+}
+
+.nav-link.active {
+    background: var(--accent-blue) !important;
+}
+
+.nav-link i {
+    width: 25px;
+    font-size: 1.1rem;
+}
+
+/* Sub-menu appearance */
+.collapse.list-unstyled {
+    background: #151521;
+    border-radius: 8px;
+    margin: 5px 10px;
+}
+
+/* KPI Cards */
+.bg-primary-light { background: #e1f0ff; color: #0095e8; }
+.bg-success-light { background: #c9f7f5; color: #1bc5bd; }
+.bg-warning-light { background: #fff4de; color: #ffa800; }
+.bg-danger-light  { background: #ffebee; color: #f64e60; }
+
+.card { border: none; transition: transform 0.2s; }
+.card:hover { transform: translateY(-5px); }
