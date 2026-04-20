@@ -1,42 +1,90 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - IT Helpdesk</title>
+    <title>Login - IT Helpdesk Pro</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body { background-color: #f8f9fa; }
-        .login-container { margin-top: 100px; max-width: 400px; }
-    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/login.css">
 </head>
 <body>
 
-<div class="container login-container">
-    <div class="card shadow">
-        <div class="card-header bg-primary text-white text-center">
-            <h4>IT Helpdesk Login</h4>
+<div class="login-card">
+    <div class="text-center mb-4">
+        <div class="brand-logo">
+            <i class="fas fa-headset"></i>
         </div>
-        <div class="card-body">
-            <?php if(isset($_GET['error'])): ?>
-                <div class="alert alert-danger">Email ou mot de passe incorrect.</div>
-            <?php endif; ?>
+        <h4 class="fw-bold text-dark">Welcome Back</h4>
+        <p class="text-muted small">Enter your credentials to access IT Helpdesk</p>
+    </div>
 
-            <form action="../actions/login_process.php" method="POST">
-                <div class="mb-3">
-                    <label for="email" class="form-label">Email Address</label>
-                    <input type="email" name="email" class="form-control" id="email" required>
-                </div>
-                <div class="mb-3">
-                    <label for="password" class="form-label">Password</label>
-                    <input type="password" name="password" class="form-control" id="password" required>
-                </div>
-                <button type="submit" name="login_btn" class="btn btn-primary w-100">Login</button>
-            </form>
+    <?php if(isset($_GET['error'])): ?>
+        <div class="alert alert-danger border-0 small py-2 d-flex align-items-center">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            Invalid email or password.
         </div>
-        <div class="card-footer text-center">
-            <small>Système de Gestion de Parc Informatique</small>
+    <?php endif; ?>
+
+    <?php if(isset($_GET['logout'])): ?>
+        <div class="alert alert-info border-0 small py-2 d-flex align-items-center">
+            <i class="fas fa-info-circle me-2"></i>
+            You have been logged out.
         </div>
+    <?php endif; ?>
+    <?php if(isset($_GET['success']) && $_GET['success'] == 'account_created'): ?>
+    <div class="alert alert-success border-0 small py-2 shadow-sm mb-3">
+        <i class="fas fa-check-circle me-2"></i>
+        Account created! Please sign in.
+    </div>
+<?php endif; ?>
+
+    <form action="../actions/login_process.php" method="POST">
+        <div class="mb-3">
+            <label class="form-label small fw-bold">Email Address</label>
+            <div class="input-group">
+                <span class="input-group-text bg-light border-0"><i class="fas fa-envelope text-muted small"></i></span>
+                <input type="email" name="email" class="form-control border-0 bg-light" 
+                placeholder="name@company.com" 
+                value="<?php echo isset($_COOKIE['user_email']) ? htmlspecialchars($_COOKIE['user_email']) : ''; ?>" 
+                required>         
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label small fw-bold">Password</label>
+            <div class="input-group">
+                <span class="input-group-text bg-light border-0"><i class="fas fa-lock text-muted small"></i></span>
+                <input type="password" name="password" class="form-control border-0 bg-light" placeholder="••••••••" required>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="remember" id="rememberMe" 
+                <?php echo isset($_COOKIE['user_email']) ? 'checked' : ''; ?>>
+                <label class="form-check-label small text-muted" for="rememberMe">Remember me</label>
+            </div>
+            <a href="forgot_password.php" class="forgot-password">Forgot Password?</a>
+        </div>
+
+        <button type="submit" name="login_btn" class="btn btn-primary w-100 btn-login shadow-sm">
+            <i class="fas fa-sign-in-alt me-2"></i> Sign In
+        </button>
+
+        <div class="divider"></div>
+        <div class="text-center register-link mt-3">
+         <p class="small text-muted mt-3">
+          Don't have an account? <a href="register.php" class="fw-bold text-decoration-none">Sign Up</a>
+          </p>
+        </div>
+    </form>
+
+    <div class="divider"></div>
+
+    <div class="text-center">
+        <p class="small text-muted mb-0">Need help? Contact System Administrator</p>
     </div>
 </div>
 

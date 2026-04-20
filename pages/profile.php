@@ -20,6 +20,19 @@ $profilePic = !empty($userData['profile_image']) && file_exists("../assets/uploa
               ? "../assets/uploads/" . $userData['profile_image'] 
               : null;
 ?>
+<?php if(isset($_GET['success'])): ?>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        Success! Action completed successfully.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<?php endif; ?>
+
+<?php if(isset($_GET['error'])): ?>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        Error: <?php echo htmlspecialchars($_GET['error']); ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<?php endif; ?>
 
 <!DOCTYPE html>
 <html lang="en">
