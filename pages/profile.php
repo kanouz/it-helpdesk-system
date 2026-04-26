@@ -109,20 +109,20 @@ $profilePic = !empty($userData['profile_image']) && file_exists("../assets/uploa
                                     <form action="../actions/update_profile.php" method="POST" enctype="multipart/form-data">
                                         <div class="row g-3">
                                             <div class="col-md-12 mb-3">
-                                                <label class="form-label small fw-bold text-muted">Update Profile Image</label>
-                                                <input type="file" name="profile_image" class="form-control bg-light border-0">
+                                                <label for="profile_image" class="form-label small fw-bold text-muted">Update Profile Image</label>
+                                                <input type="file" id="profile_image" name="profile_image" class="form-control bg-light border-0">
                                             </div>
                                             <div class="col-md-6">
-                                                <label class="form-label small fw-bold">Full Name</label>
-                                                <input type="text" name="name" class="form-control bg-light border-0 py-2" value="<?php echo htmlspecialchars($_SESSION['user_name']); ?>">
+                                                <label for="full_name" class="form-label small fw-bold">Full Name</label>
+                                                <input type="text" id="full_name" name="name" class="form-control bg-light border-0 py-2" value="<?php echo htmlspecialchars($_SESSION['user_name']); ?>">
                                             </div>
                                             <div class="col-md-6">
-                                                <label class="form-label small fw-bold">Email Address</label>
-                                                <input type="email" name="email" class="form-control bg-light border-0 py-2" value="<?php echo htmlspecialchars($userData['email'] ?? ''); ?>">
+                                                <label for="email_address" class="form-label small fw-bold">Email Address</label>
+                                                <input type="email" id="email_address" name="email" class="form-control bg-light border-0 py-2" value="<?php echo htmlspecialchars($userData['email'] ?? ''); ?>">
                                             </div>
                                             <div class="col-md-6">
-                                                <label class="form-label small fw-bold">Phone Number</label>
-                                                <input type="text" name="phone" class="form-control bg-light border-0 py-2" value="<?php echo htmlspecialchars($userData['phone'] ?? ''); ?>">
+                                                <label for="phone_number" class="form-label small fw-bold">Phone Number</label>
+                                                <input type="text" id="phone_number" name="phone" class="form-control bg-light border-0 py-2" value="<?php echo htmlspecialchars($userData['phone'] ?? ''); ?>">
                                             </div>
                                             <div class="col-md-12 mt-4 text-end">
                                                 <button type="submit" class="btn btn-primary px-5 shadow-sm">Save Changes</button>
@@ -135,17 +135,17 @@ $profilePic = !empty($userData['profile_image']) && file_exists("../assets/uploa
                                     <form action="../actions/update_password.php" method="POST">
                                         <div class="row g-3">
                                             <div class="col-md-12">
-                                                <label class="form-label small fw-bold">Current Password</label>
-                                                <input type="password" name="current_password" class="form-control bg-light border-0 py-2" placeholder="Required to make changes" required>
+                                                <label for="current_password" class="form-label small fw-bold">Current Password</label>
+                                                <input type="password" id="current_password" name="current_password" class="form-control bg-light border-0 py-2" placeholder="Required to make changes" required>
                                             </div>
                                             <hr class="my-3">
                                             <div class="col-md-6">
-                                                <label class="form-label small fw-bold">New Password</label>
-                                                <input type="password" name="new_password" class="form-control bg-light border-0 py-2" placeholder="Minimum 8 characters" required>
+                                                <label for="new_password" class="form-label small fw-bold">New Password</label>
+                                                <input type="password" id="new_password" name="new_password" class="form-control bg-light border-0 py-2" placeholder="Minimum 8 characters" required>
                                             </div>
                                             <div class="col-md-6">
-                                                <label class="form-label small fw-bold">Confirm New Password</label>
-                                                <input type="password" name="confirm_password" class="form-control bg-light border-0 py-2" placeholder="Repeat new password" required>
+                                                <label for="confirm_password" class="form-label small fw-bold">Confirm New Password</label>
+                                                <input type="password" id="confirm_password" name="confirm_password" class="form-control bg-light border-0 py-2" placeholder="Repeat new password" required>
                                             </div>
                                             <div class="col-md-12 mt-4 text-end">
                                                 <button type="submit" class="btn btn-danger px-5 shadow-sm">Update Password</button>

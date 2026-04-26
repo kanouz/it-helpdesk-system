@@ -90,3 +90,28 @@ body {
     height: 100%; 
     object-fit: cover; 
 }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+        }
+        .status-open { background-color: #e7f3ff; color: #007bff; }
+        .status-pending { background-color: #fff4e5; color: #ff9800; }
+        .status-resolved { background-color: #e6fcf5; color: #00c853; }
+        .status-closed { background-color: #f8f9fa; color: #6c757d; }
+        
+        .priority-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        .table tbody tr { transition: all 0.2s; border-bottom: 1px solid #f1f1f1; }
+        .table tbody tr:hover { background-color: #f8fbff !important; }
+        .ticket-id { font-family: 'Monaco', monospace; font-size: 0.85rem; }
+    
