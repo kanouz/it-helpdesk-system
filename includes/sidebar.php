@@ -6,18 +6,19 @@
     </div>
 
     <ul class="nav nav-pills flex-column px-3">
+        <?php $current_page = basename($_SERVER['PHP_SELF']); ?>
         <li class="nav-item">
-            <a href="dashboard.php" class="nav-link active">
+            <a href="dashboard.php" class="nav-link <?php echo $current_page == 'dashboard.php' ? 'active' : ''; ?>">
                 <i class="fas fa-tachometer-alt me-2"></i> Dashboard
             </a>
         </li>
 
         <li class="nav-item mt-3">
             <small class="text-muted px-2 text-uppercase" style="font-size: 0.7rem;">Inventory</small>
-            <a href="#invSub" data-bs-toggle="collapse" class="nav-link dropdown-toggle mt-1">
+            <a href="#invSub" data-bs-toggle="collapse" class="nav-link dropdown-toggle mt-1 <?php echo in_array($current_page, ['assets.php', 'consumables.php', 'suppliers.php']) ? 'active' : ''; ?>">
                 <i class="fas fa-boxes me-2"></i> Assets & Stock
             </a>
-            <ul class="collapse list-unstyled ps-3" id="invSub">
+            <ul class="collapse list-unstyled ps-3 <?php echo in_array($current_page, ['assets.php', 'consumables.php', 'suppliers.php']) ? 'show' : ''; ?>" id="invSub">
                 <li><a href="assets.php" class="nav-link small"><i class="fas fa-laptop me-2"></i> All Assets</a></li>
                 <li><a href="consumables.php" class="nav-link small"><i class="fas fa-tint me-2"></i> Consumables</a></li>
                 <li><a href="suppliers.php" class="nav-link small"><i class="fas fa-truck-moving me-2"></i> Suppliers</a></li>
@@ -26,21 +27,20 @@
 
         <li class="nav-item mt-3">
             <small class="text-muted px-2 text-uppercase" style="font-size: 0.7rem;">Support</small>
-            <a href="tickets.php" class="nav-link">
+            <a href="tickets.php" class="nav-link <?php echo $current_page == 'tickets.php' ? 'active' : ''; ?>">
                 <i class="fas fa-ticket-alt me-2"></i> Manage Tickets
             </a>
         </li>
 
-        <?php if($_SESSION['role_id'] == 1): ?>
+        <?php if(isset($_SESSION['role_id']) && $_SESSION['role_id'] == 1): ?>
         <li class="nav-item mt-3">
             <small class="text-muted px-2 text-uppercase" style="font-size: 0.7rem;">Administration</small>
             <a href="#adminSub" data-bs-toggle="collapse" class="nav-link dropdown-toggle mt-1">
                 <i class="fas fa-user-shield me-2"></i> System Setup
             </a>
-            <ul class="collapse list-unstyled ps-3" id="adminSub">
-                <li><a href="users.php" class="nav-link small"><i class="fas fa-users me-2"></i> Users List</a></li>
-                <li><a href="departments.php" class="nav-link small"><i class="fas fa-building me-2"></i> Departments</a></li>
-                <li><a href="locations.php" class="nav-link small"><i class="fas fa-map-marker-alt me-2"></i> Locations</a></li>
+            <ul class="collapse list-unstyled ps-3 <?php echo in_array($current_page, ['users.php', 'organization.php']) ? 'show' : ''; ?>" id="adminSub">
+                <li><a href="users.php" class="nav-link small <?php echo $current_page == 'users.php' ? 'active' : ''; ?>"><i class="fas fa-users me-2"></i> Users List</a></li>
+                <li><a href="organization.php" class="nav-link small <?php echo $current_page == 'organization.php' ? 'active' : ''; ?>"><i class="fas fa-sitemap me-2"></i> Company Setup</a></li>
             </ul>
         </li>
         <?php endif; ?>

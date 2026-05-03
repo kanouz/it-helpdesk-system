@@ -95,7 +95,7 @@ try {
 <div class="d-flex" id="wrapper">
     <?php include '../includes/sidebar.php'; ?>
 
-    <div class="main-content w-100" id="page-content-wrapper">
+    <div class="main-content w-100" id="content">
         <?php include '../includes/navbar.php'; ?>
 
         <div class="p-4">
@@ -288,5 +288,11 @@ try {
     <?php endif; ?>
     <?php endforeach; ?>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.getElementById('sidebarCollapse')?.addEventListener('click', function() {
+        document.getElementById('sidebar').classList.toggle('hidden');
+        document.getElementById('content').classList.toggle('expanded');
+    });
+</script>
 </body>
 </html>

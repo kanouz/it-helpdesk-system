@@ -14,7 +14,8 @@ body {
 
 #sidebar {
     width: var(--sidebar-width);
-    min-height: 100vh;
+    height: 100vh;
+    overflow-y: auto;
     background: var(--dark-bg);
     transition: all 0.3s ease;
     position: fixed;
@@ -44,6 +45,7 @@ body {
     margin-bottom: 5px;
     border-radius: 8px !important;
     transition: all 0.2s;
+    cursor: pointer;
 }
 
 .nav-link:hover, .nav-link.active {
@@ -53,6 +55,11 @@ body {
 
 .nav-link.active {
     background: var(--accent-blue) !important;
+}
+
+/* Ensure cursors for sidebar elements */
+#sidebar .dropdown-toggle, #sidebar button, #sidebar .btn, #sidebarCollapse, .nav-link {
+    cursor: pointer !important;
 }
 
 .nav-link i {

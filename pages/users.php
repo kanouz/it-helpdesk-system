@@ -151,30 +151,22 @@ $users = $stmt->fetchAll();
                     <input type="hidden" name="user_id" value="<?php echo $u['id']; ?>">
                     <div class="modal-body p-4">
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Full Name</label>
-                            <input type="text" name="name" class="form-control bg-light border-0" value="<?php echo htmlspecialchars($u['name']); ?>" required>
                             <label for="edit_name_<?php echo $u['id']; ?>" class="form-label small fw-bold">Full Name</label>
                             <input type="text" id="edit_name_<?php echo $u['id']; ?>" name="name" class="form-control bg-light border-0" value="<?php echo htmlspecialchars($u['name']); ?>" required>
                         </div>
                         
                           <div class="mb-3">
-                            <label class="form-label small fw-bold">New Password (Leave blank to keep current)</label>
-                          <input type="password" name="new_password" class="form-control bg-light border-0" placeholder="Enter new password if needed" autocomplete="new-password">
                             <label for="edit_password_<?php echo $u['id']; ?>" class="form-label small fw-bold">New Password (Leave blank to keep current)</label>
                           <input type="password" id="edit_password_<?php echo $u['id']; ?>" name="new_password" class="form-control bg-light border-0" placeholder="Enter new password if needed" autocomplete="new-password">
                           </div>
                           
                           <div class="mb-3">
-                            <label class="form-label small fw-bold text-muted">Update Email</label>
-                          <input type="email" name="email" class="form-control bg-light border-0" value="<?php echo htmlspecialchars($u['email']); ?>" required>
                             <label for="edit_email_<?php echo $u['id']; ?>" class="form-label small fw-bold text-muted">Update Email</label>
                           <input type="email" id="edit_email_<?php echo $u['id']; ?>" name="email" class="form-control bg-light border-0" value="<?php echo htmlspecialchars($u['email']); ?>" required>
                           </div>
                     
                     
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Role</label>
-                            <select name="role_id" class="form-select bg-light border-0">
                             <label for="edit_role_<?php echo $u['id']; ?>" class="form-label small fw-bold">Role</label>
                             <select id="edit_role_<?php echo $u['id']; ?>" name="role_id" class="form-select bg-light border-0">
                                 <option value="1" <?php if($u['role_id']==1) echo 'selected'; ?>>Admin</option>
@@ -192,16 +184,11 @@ $users = $stmt->fetchAll();
     </div>
     <?php endforeach; ?>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        $(document).ready(function () {
-            // حل مشكلة الـ Toggle Sidebar
-            $('#sidebarCollapse').on('click', function (e) {
-                e.preventDefault();
-                $('#sidebar').toggleClass('active');
-                $('#page-content-wrapper').toggleClass('active');
-            });
+        document.getElementById('sidebarCollapse')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('hidden');
+            document.getElementById('page-content-wrapper').classList.toggle('expanded');
         });
     </script>
 </body>

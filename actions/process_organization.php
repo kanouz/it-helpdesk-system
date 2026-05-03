@@ -1,0 +1,114 @@
+<?php
+session_start();
+require_once '../config/db.php';
+
+// Access Control: Only Admins for these actions
+if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 1) {
+    die("Access Denied!");
+}
+
+// --- DEPARTMENT ACTIONS ---
+
+// Add Department
+if (isset($_POST['add_department'])) {
+    $name = trim($_POST['name']);
+    if (!empty($name)) {
+        try {
+            $stmt = $pdo->prepare("INSERT INTO departments (name) VALUES (?)");
+            $stmt->execute([$name]);
+            header("Location: ../pages/organization.php?success=Department added successfully.");
+        } catch (PDOException $e) {
+            header("Location: ../pages/organization.php?error=Failed to add department.");
+        }
+    } else {
+        header("Location: ../pages/organization.php?error=Department name cannot be empty.");
+    }
+    exit();
+}
+
+// Update Department (Logic for future edit modals)
+if (isset($_POST['update_department'])) {
+    $id = (int)$_POST['dept_id'];
+    $name = trim($_POST['name']);
+    if (!empty($name) && $id > 0) {
+        try {
+            $stmt = $pdo->prepare("UPDATE departments SET name = ? WHERE id = ?");
+            $stmt->execute([$name, $id]);
+            header("Location: ../pages/organization.php?success=Department updated successfully.");
+        } catch (PDOException $e) {
+            header("Location: ../pages/organization.php?error=Failed to update department.");
+        }
+    } else {
+        header("Location: ../pages/organization.php?error=Invalid department data.");
+    }
+    exit();
+}
+
+// --- LOCATION ACTIONS ---
+
+// Add Location
+if (isset($_POST['add_location'])) {
+    $name = trim($_POST['name']);
+    $dep_id = !empty($_POST['department_id']) ? (int)$_POST['department_id'] : null;
+    if (!empty($name)) {
+        try {
+            $stmt = $pdo->prepare("INSERT INTO locations (name, department_id) VALUES (?, ?)");
+            $stmt->execute([$name, $dep_id]);
+            header("Location: ../pages/organization.php?success=Location added successfully.");
+        } catch (PDOException $e) {
+            header("Location: ../pages/organization.php?error=Failed to add location.");
+        }
+    } else {
+        header("Location: ../pages/organization.php?error=Location name cannot be empty.");
+    }
+    exit();
+}
+
+// Update Location (Logic for future edit modals)
+if (isset($_POST['update_location'])) {
+    $id = (int)$_POST['location_id'];
+    $name = trim($_POST['name']);
+    $dep_id = !empty($_POST['department_id']) ? (int)$_POST['department_id'] : null;
+    if (!empty($name) && $id > 0) {
+        try {
+            $stmt = $pdo->prepare("UPDATE locations SET name = ?, department_id = ? WHERE id = ?");
+            $stmt->execute([$name, $dep_id, $id]);
+            header("Location: ../pages/organization.php?success=Location updated successfully.");
+        } catch (PDOException $e) {
+            header("Location: ../pages/organization.php?error=Failed to update location.");
+        }
+    } else {
+        header("Location: ../pages/organization.php?error=Invalid location data.");
+    }
+    exit();
+}
+
+// --- DELETE ACTIONS (GET requests) ---
+if (isset($_GET['action']) && isset($_GET['id'])) {
+    $id = (int)$_GET['id'];
+    
+    try {
+        if ($_GET['action'] == 'delete_department') {
+            $stmt = $pdo->prepare("DELETE FROM departments WHERE id = ?");
+            $stmt->execute([$id]);
+            header("Location: ../pages/organization.php?success=Department deleted successfully.");
+        } 
+        elseif ($_GET['action'] == 'delete_location') {
+            $stmt = $pdo->prepare("DELETE FROM locations WHERE id = ?");
+            $stmt->execute([$id]);
+            header("Location: ../pages/organization.php?success=Location deleted successfully.");
+        }
+    } catch (PDOException $e) {
+        // Handle foreign key constraint violations
+        if ($e->getCode() == '23000') { // SQLSTATE for Integrity Constraint Violation
+            header("Location: ../pages/organization.php?error=Cannot delete item: It is linked to other data.");
+        } else {
+            header("Location: ../pages/organization.php?error=Failed to delete item.");
+        }
+    }
+    exit();
+}
+
+// If no specific action, redirect to organization page
+header("Location: ../pages/organization.php");
+exit();

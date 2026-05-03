@@ -9,19 +9,43 @@ if (!isset($_SESSION['user_id'])) {
 
 $user_id = $_SESSION['user_id'];
 
+// Fetch assets for the dropdown
+try {
+    $assets = $pdo->query("SELECT id, name, serial_number FROM assets ORDER BY name ASC")->fetchAll();
+} catch (PDOException $e) {
+    // Log error or handle gracefully
+    $assets = [];
+}
+
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $title = $_POST['title'];
-    $category = $_POST['category'];
-    $priority = $_POST['priority'];
-    $description = $_POST['description'];
+    $title = htmlspecialchars(trim($_POST['title']));
+    $category = htmlspecialchars(trim($_POST['category']));
+    $priority = htmlspecialchars(trim($_POST['priority']));
+    $description = htmlspecialchars(trim($_POST['description']));
+    $asset_id = !empty($_POST['asset_id']) ? (int)$_POST['asset_id'] : null;
+    
+    // Handle File Upload
+    $attachment = null;
+    if (!empty($_FILES['attachment']['name'])) {
+        $target_dir = "../assets/uploads/tickets/";
+        if (!is_dir($target_dir)) mkdir($target_dir, 0777, true);
+        
+        $file_extension = pathinfo($_FILES["attachment"]["name"], PATHINFO_EXTENSION);
+        $attachment = "ticket_" . time() . "_" . uniqid() . "." . $file_extension;
+        $target_file = $target_dir . $attachment;
+        
+        if (!move_uploaded_file($_FILES["attachment"]["tmp_name"], $target_file)) {
+            $attachment = null;
+        }
+    }
 
     try {
         $pdo->beginTransaction();
 
         // 1. تسجيل التذكرة في جدول tickets
-        $sql = "INSERT INTO tickets (title, category, priority, description, created_by) VALUES (?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO tickets (title, category, priority, description, created_by, asset_id, attachment) VALUES (?, ?, ?, ?, ?, ?, ?)";
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([$title, $category, $priority, $description, $user_id]);
+        $stmt->execute([$title, $category, $priority, $description, $user_id, $asset_id, $attachment]);
         
         $ticket_id = $pdo->lastInsertId(); // كنجيبو ID ديال التذكرة اللي عاد تكريات
 
@@ -79,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <div class="row">
                 <div class="col-lg-8">
                     <div class="card border-0 shadow-sm rounded-4 p-4">
-                        <form action="" method="POST">
+                        <form action="" method="POST" enctype="multipart/form-data">
                             <div class="mb-3">
                                 <label for="title" class="form-label fw-bold">Issue Title</label>
                                 <input type="text" id="title" name="title" class="form-control" placeholder="Briefly describe the issue" required>
@@ -107,9 +131,28 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                 </div>
                             </div>
 
+                            <div class="mb-3">
+                                <label for="asset_id" class="form-label fw-bold">Related Asset (Optional)</label>
+                                <select id="asset_id" name="asset_id" class="form-select">
+                                    <option value="">-- Select an Asset --</option>
+                                    <?php if (!empty($assets)): ?>
+                                        <?php foreach ($assets as $asset): ?>
+                                            <option value="<?php echo $asset['id']; ?>">
+                                                <?php echo htmlspecialchars($asset['name']) . " (SN: " . htmlspecialchars($asset['serial_number']) . ")"; ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </select>
+                            </div>
+
                             <div class="mb-4">
                                 <label for="description" class="form-label fw-bold">Detailed Description</label>
                                 <textarea id="description" name="description" class="form-control" rows="5" placeholder="Explain the problem in detail..." required></textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="attachment" class="form-label fw-bold">Attachment (Optional)</label>
+                                <input type="file" id="attachment" name="attachment" class="form-control bg-light border-0">
                             </div>
 
                             <div class="text-end">

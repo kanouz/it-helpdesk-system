@@ -75,4 +75,33 @@ if (isset($_GET['action']) && $_GET['action'] == 'update_status') {
     header("Location: " . $back);
     exit();
 }
+
+if (isset($_POST['add_comment'])) {
+    $ticket_id = $_POST['ticket_id'];
+    $message = htmlspecialchars($_POST['message']); // تنظيف الميساج
+    $supplier_id = $_POST['supplier_id'];
+    $manual_supplier = htmlspecialchars($_POST['manual_supplier']); // تنظيف الاسم اليدوي
+    $user_id = $_SESSION['user_id'];
+
+    $supplier_tag = "";
+
+    if ($supplier_id === 'other' && !empty($manual_supplier)) {
+        $supplier_tag = " [Supplier: " . $manual_supplier . "]";
+    } elseif (!empty($supplier_id) && $supplier_id !== 'other') {
+        $s_stmt = $pdo->prepare("SELECT name FROM suppliers WHERE id = ?");
+        $s_stmt->execute([$supplier_id]);
+        $s_data = $s_stmt->fetch();
+        if ($s_data) {
+            $supplier_tag = " [Supplier: " . $s_data['name'] . "]";
+        }
+    }
+
+    $final_message = $supplier_tag . " " . $message;
+
+    $stmt = $pdo->prepare("INSERT INTO ticket_comments (ticket_id, user_id, message) VALUES (?, ?, ?)");
+    $stmt->execute([$ticket_id, $user_id, $final_message]);
+
+    header("Location: ../pages/view_ticket.php?id=$ticket_id&msg=updated");
+    exit();
+}
 ?>

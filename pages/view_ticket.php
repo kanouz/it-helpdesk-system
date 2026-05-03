@@ -17,7 +17,9 @@ if (!isset($_GET['id'])) {
 $ticket_id = $_GET['id'];
 $user_id = $_SESSION['user_id'];
 $role_id = $_SESSION['role_id'];
-
+// جلب قائمة المزودين لاستعمالها في الـ Form
+$suppliers_stmt = $pdo->query("SELECT id, name FROM suppliers ORDER BY name ASC");
+$suppliers_list = $suppliers_stmt->fetchAll();
 try {
     // 3. جلب معلومات التذكرة مع بيانات صاحبها
     $stmt = $pdo->prepare("
@@ -115,13 +117,20 @@ try {
                                 
                                 <div class="row g-2 mb-2">
                                     <div class="col-md-6">
-                                        <label for="supplier_id" class="form-label small fw-bold text-muted">Related Supplier (Optional)</label>
-                                        <select id="supplier_id" name="supplier_id" class="form-select form-select-sm border-0 shadow-sm">
-                                            <option value="">-- No Supplier / Other --</option>
-                                            <?php foreach ($suppliers as $sup): ?>
-                                                <option value="<?php echo $sup['id']; ?>"><?php echo htmlspecialchars($sup['name']); ?></option>
-                                            <?php endforeach; ?>
-                                        </select>
+                                      <label class="small fw-bold mb-1">Related Supplier (Optional)</label>
+                                      <select name="supplier_id" id="supplierSelect" class="form-select form-select-sm border-0 bg-light" onchange="toggleManualSupplier(this.value)">
+                                          <option value="">-- No Supplier --</option>
+                                          
+                                          <?php foreach ($suppliers_list as $sup): ?>
+                                              <option value="<?php echo $sup['id']; ?>"><?php echo htmlspecialchars($sup['name']); ?></option>
+                                          <?php endforeach; ?>
+                                          
+                                          <option value="other">+ Other (Manual Entry)</option>
+                                      </select>
+                                    </div>
+                                    <div class="col-md-6" id="manualSupplierDiv" style="display: none;">
+                                        <label class="small fw-bold mb-1">Supplier Name</label>
+                                        <input type="text" name="manual_supplier" class="form-control form-control-sm border-0 bg-light" placeholder="Enter name...">
                                     </div>
                                 </div>
 
@@ -287,6 +296,12 @@ try {
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function toggleManualSupplier(val) {
+    const div = document.getElementById('manualSupplierDiv');
+    div.style.display = (val === 'other') ? 'block' : 'none';
+}
+</script>
 <!-- Modal for Assigning Technician -->
 <div class="modal fade" id="assignModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
