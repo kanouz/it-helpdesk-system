@@ -4,13 +4,22 @@ require_once '../config/db.php';
 
 // التأكد من تسجيل الدخول (Admin & Technician access)
 if (!isset($_SESSION['user_id']) || ($_SESSION['role_id'] != 1 && $_SESSION['role_id'] != 2)) {
-    header("Location: ../auth/login.php");
+    header("Location: my_workspace.php");
     exit();
 }
 
 // 1. جلب البيانات من الداتابيز
 try {
-    $stmt = $pdo->query("SELECT * FROM suppliers ORDER BY created_at DESC");
+    $search = $_GET['search'] ?? '';
+    $query = "SELECT * FROM suppliers";
+    $params = [];
+    if ($search) {
+        $query .= " WHERE name LIKE ? OR contact_name LIKE ? OR email LIKE ?";
+        $params = ["%$search%", "%$search%", "%$search%"];
+    }
+    $query .= " ORDER BY created_at DESC";
+    $stmt = $pdo->prepare($query);
+    $stmt->execute($params);
     $suppliers = $stmt->fetchAll();
 } catch (PDOException $e) {
     die("Error: " . $e->getMessage());
@@ -49,6 +58,23 @@ try {
                 <button type="button" class="btn btn-primary shadow-sm rounded-3 px-4" data-bs-toggle="modal" data-bs-target="#addSupplierModal">
                     <i class="fas fa-plus-circle me-2"></i>Add New Supplier
                 </button>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <form class="card-body row g-3 align-items-end">
+                    <div class="col-md-8">
+                        <label class="form-label small fw-bold">Search Supplier</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0"><i class="fas fa-search text-muted"></i></span>
+                            <input type="text" name="search" class="form-control border-0 bg-light" placeholder="Company name, contact or email..." value="<?php echo htmlspecialchars($search); ?>">
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-dark w-100">Filter</button>
+                        <a href="suppliers.php" class="btn btn-light border w-100">Reset</a>
+                    </div>
+                </form>
             </div>
 
             <div class="card border-0 shadow-sm rounded-4">

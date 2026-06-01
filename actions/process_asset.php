@@ -97,6 +97,11 @@ if (isset($_POST['update_asset'])) {
             $supplier_id, $purchase_cost, $purchase_date, $warranty_expiry, $asset_id
         ]);
 
+        // Log assignment/update to asset_history
+        $log_msg = "Asset updated. Status: $status. Assigned to ID: " . ($assigned_to ?: 'None');
+        $log_stmt = $pdo->prepare("INSERT INTO asset_history (asset_id, user_id, action, details) VALUES (?, ?, 'Update', ?)");
+        $log_stmt->execute([$asset_id, $_SESSION['user_id'], $log_msg]);
+
         header("Location: ../pages/assets.php?success=Asset updated successfully");
     } catch (PDOException $e) {
         header("Location: ../pages/assets.php?error=" . urlencode($e->getMessage()));

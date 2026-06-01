@@ -179,7 +179,13 @@ try {
             ?>
             <span class="status-badge <?php echo $current_class; ?>">
                 <i class="fas fa-circle me-1" style="font-size: 6px;"></i>
-                <?php echo ucfirst($ticket['status']); ?>
+                <?php 
+                if ($ticket['status'] == 'resolved' && $ticket['created_by'] == $user_id) {
+                    echo "Awaiting Review";
+                } else {
+                    echo ucfirst($ticket['status']);
+                }
+                ?>
             </span>
         </td>
         <td class="text-muted small"><?php echo date('M d, Y', strtotime($ticket['created_at'])); ?></td>

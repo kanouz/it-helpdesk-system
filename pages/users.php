@@ -7,7 +7,21 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 1) {
     exit();
 }
 
-$stmt = $pdo->query("SELECT id, name, email, role_id, created_at FROM users ORDER BY role_id ASC");
+$search = $_GET['search'] ?? '';
+$role_filter = $_GET['role'] ?? '';
+
+$query = "SELECT id, name, email, role_id, created_at FROM users";
+$where = [];
+$params = [];
+
+if ($search) { $where[] = "(name LIKE ? OR email LIKE ?)"; $params[] = "%$search%"; $params[] = "%$search%"; }
+if ($role_filter) { $where[] = "role_id = ?"; $params[] = $role_filter; }
+
+if (!empty($where)) $query .= " WHERE " . implode(" AND ", $where);
+$query .= " ORDER BY role_id ASC";
+
+$stmt = $pdo->prepare($query);
+$stmt->execute($params);
 $users = $stmt->fetchAll();
 ?>
 
@@ -48,6 +62,29 @@ $users = $stmt->fetchAll();
                     <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#addUserModal">
                         <i class="fas fa-user-plus me-2"></i>Add New User
                     </button>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <form class="card-body row g-3 align-items-end">
+                        <div class="col-md-5">
+                            <label class="form-label small fw-bold">Search User</label>
+                            <input type="text" name="search" class="form-control border-0 bg-light" placeholder="Name or email..." value="<?php echo htmlspecialchars($search); ?>">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-bold">Role Filter</label>
+                            <select name="role" class="form-select border-0 bg-light">
+                                <option value="">All Roles</option>
+                                <option value="1" <?php echo $role_filter == '1' ? 'selected' : ''; ?>>Admin</option>
+                                <option value="2" <?php echo $role_filter == '2' ? 'selected' : ''; ?>>Technician</option>
+                                <option value="3" <?php echo $role_filter == '3' ? 'selected' : ''; ?>>Employee</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-dark w-100">Apply Filters</button>
+                            <a href="users.php" class="btn btn-light border w-100">Reset</a>
+                        </div>
+                    </form>
                 </div>
 
                 <div class="card border-0 shadow-sm rounded-4">

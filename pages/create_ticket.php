@@ -9,6 +9,11 @@ if (!isset($_SESSION['user_id'])) {
 
 $user_id = $_SESSION['user_id'];
 
+// Pre-fill logic from GET parameters
+$pre_asset_id = isset($_GET['asset_id']) ? (int)$_GET['asset_id'] : null;
+$pre_subject = isset($_GET['subject']) ? htmlspecialchars($_GET['subject']) : '';
+$back_url = (isset($_GET['from']) && $_GET['from'] == 'assets') ? 'assets.php' : 'tickets.php';
+
 // Fetch assets for the dropdown
 try {
     $assets = $pdo->query("SELECT id, name, serial_number FROM assets ORDER BY name ASC")->fetchAll();
@@ -64,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
 
         $pdo->commit();
-        header("Location: tickets.php?success=Ticket created and Admin notified!");
+        header("Location: " . $back_url . "?success=Request submitted successfully!");
         exit();
 
     } catch (Exception $e) {
@@ -93,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         <div class="p-4">
             <div class="mb-4">
-                <a href="tickets.php" class="btn btn-sm btn-outline-secondary mb-2">
+                <a href="<?php echo $back_url; ?>" class="btn btn-sm btn-outline-secondary mb-2">
                     <i class="fas fa-arrow-left me-1"></i> Back to List
                 </a>
                 <h4 class="fw-bold">Create New Ticket</h4>
@@ -106,17 +111,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         <form action="" method="POST" enctype="multipart/form-data">
                             <div class="mb-3">
                                 <label for="title" class="form-label fw-bold">Issue Title</label>
-                                <input type="text" id="title" name="title" class="form-control" placeholder="Briefly describe the issue" required>
+                                <input type="text" id="title" name="title" class="form-control" placeholder="Briefly describe the issue" value="<?php echo $pre_subject; ?>" required>
                             </div>
 
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label for="category" class="form-label fw-bold">Category</label>
                                     <select id="category" name="category" class="form-select" required>
-                                        <option value="Hardware">Hardware</option>
+                                        <option value="Hardware" <?php echo ($pre_subject == 'Edit Request') ? '' : 'selected'; ?>>Hardware</option>
                                         <option value="Software">Software</option>
                                         <option value="Network">Network</option>
                                         <option value="Access Request">Access Request</option>
+                                        <option value="Data Correction" <?php echo ($pre_subject == 'Edit Request') ? 'selected' : ''; ?>>Data Correction</option>
                                         <option value="Other">Other</option>
                                     </select>
                                 </div>
@@ -137,7 +143,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                     <option value="">-- Select an Asset --</option>
                                     <?php if (!empty($assets)): ?>
                                         <?php foreach ($assets as $asset): ?>
-                                            <option value="<?php echo $asset['id']; ?>">
+                                            <option value="<?php echo $asset['id']; ?>" <?php echo ($pre_asset_id == $asset['id']) ? 'selected' : ''; ?>>
                                                 <?php echo htmlspecialchars($asset['name']) . " (SN: " . htmlspecialchars($asset['serial_number']) . ")"; ?>
                                             </option>
                                         <?php endforeach; ?>

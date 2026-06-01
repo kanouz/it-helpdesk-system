@@ -56,6 +56,11 @@ try {
     // 6. جلب قائمة الموردين للـ Dropdown
     $suppliers = $pdo->query("SELECT id, name FROM suppliers ORDER BY name ASC")->fetchAll();
 
+    // 7. جلب المستهلكات المستخدمة في هذه التذكرة
+    $used_cons_stmt = $pdo->prepare("SELECT cl.*, c.name FROM consumable_logs cl JOIN consumables c ON cl.consumable_id = c.id WHERE cl.ticket_id = ?");
+    $used_cons_stmt->execute([$ticket_id]);
+    $used_consumables = $used_cons_stmt->fetchAll();
+
 } catch (PDOException $e) {
     die("Error: " . $e->getMessage());
 }
@@ -85,7 +90,10 @@ try {
                         <i class="fas fa-arrow-left me-1"></i> Back to All Tickets
                     </a>
                     <h3 class="fw-bold text-dark mb-1"><?php echo htmlspecialchars($ticket['title']); ?></h3>
-                    <p class="text-muted mb-0">Submitted by <strong><?php echo htmlspecialchars($ticket['creator_name']); ?></strong> on <?php echo date('M d, Y at H:i', strtotime($ticket['created_at'])); ?></p>
+                    <p class="text-muted mb-0">
+                        Submitted by <strong><?php echo ($ticket['created_by'] == $user_id) ? 'You' : htmlspecialchars($ticket['creator_name']); ?></strong> 
+                        on <?php echo date('M d, Y at H:i', strtotime($ticket['created_at'])); ?>
+                    </p>
                 </div>
                 <div class="text-end">
                     <span class="badge bg-white text-dark border shadow-sm px-3 py-2 rounded-3">Ticket ID: #<?php echo $ticket['id']; ?></span>
@@ -105,6 +113,73 @@ try {
                             </div>
                         </div>
                     </div>
+
+                    <!-- NEW: Creator Review Section (Only for the person who created the ticket) -->
+                    <?php if ($ticket['status'] == 'resolved' && $ticket['created_by'] == $user_id): ?>
+                    <div class="card border-0 shadow-sm rounded-4 border-top border-5 border-success mb-4">
+                        <div class="card-body p-4 text-center">
+                            <div class="mb-3">
+                                <div class="bg-success-light d-inline-block p-3 rounded-circle mb-3">
+                                    <i class="fas fa-check-double fa-2x text-success"></i>
+                                </div>
+                                <h5 class="fw-bold">Resolution Review</h5>
+                                <p class="text-muted small">The technician has marked this issue as resolved. Please let us know if you are satisfied with the solution to close the ticket.</p>
+                            </div>
+                            
+                            <form action="../actions/handle_tickets.php" method="POST">
+                                <input type="hidden" name="ticket_id" value="<?php echo $ticket['id']; ?>">
+                                <input type="hidden" name="action" value="close_with_review">
+                                
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold d-block">How would you rate the service?</label>
+                                    <div class="btn-group w-100" role="group">
+                                        <?php for($i=1; $i<=5; $i++): ?>
+                                            <input type="radio" class="btn-check" name="rating" id="rate<?php echo $i; ?>" value="<?php echo $i; ?>" required>
+                                            <label class="btn btn-outline-warning py-2" for="rate<?php echo $i; ?>">
+                                                <?php echo $i; ?> <i class="fas fa-star ms-1"></i>
+                                            </label>
+                                        <?php endfor; ?>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <textarea name="closure_notes" class="form-control bg-light border-0" rows="3" placeholder="Additional feedback (optional)..."></textarea>
+                                </div>
+                                
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-success w-100 fw-bold py-2 shadow-sm">Confirm & Close Ticket</button>
+                                    <a href="../actions/handle_tickets.php?action=update_status&id=<?php echo $ticket['id']; ?>&status=pending" class="btn btn-outline-danger w-50 py-2">Not Resolved</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <?php endif; ?>
+
+                    <!-- Used Consumables Section -->
+                    <?php if (!empty($used_consumables)): ?>
+                    <div class="card border-0 shadow-sm rounded-4 mb-4">
+                        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center">
+                            <i class="fas fa-microchip text-success me-2"></i>
+                            <h6 class="mb-0 fw-bold">Materials Used</h6>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="table-light small">
+                                    <tr><th class="ps-3">Item</th><th class="text-center">Qty</th><th class="text-end pe-3">Date</th></tr>
+                                </thead>
+                                <tbody class="small">
+                                    <?php foreach ($used_consumables as $uc): ?>
+                                    <tr>
+                                        <td class="ps-3 fw-bold"><?php echo htmlspecialchars($uc['name']); ?></td>
+                                        <td class="text-center"><span class="badge bg-light text-dark"><?php echo abs($uc['quantity_changed']); ?></span></td>
+                                        <td class="text-end pe-3 text-muted"><?php echo date('M d, H:i', strtotime($uc['log_date'])); ?></td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <?php endif; ?>
 
                     <div class="card border-0 shadow-sm rounded-4 border-top border-5 border-info">
                         <div class="card-body p-4">
@@ -185,7 +260,13 @@ try {
                                             $status_colors = ['open' => 'primary', 'pending' => 'warning text-dark', 'resolved' => 'success', 'closed' => 'secondary'];
                                             ?>
                                             <span class="badge bg-<?php echo $status_colors[$ticket['status']]; ?> rounded-pill px-3">
-                                                <?php echo ucfirst($ticket['status']); ?>
+                                                <?php 
+                                                if ($ticket['status'] == 'resolved' && $ticket['created_by'] == $user_id) {
+                                                    echo "Waiting Approval";
+                                                } else {
+                                                    echo ucfirst($ticket['status']);
+                                                }
+                                                ?>
                                             </span>
                                         </td>
                                     </tr>
@@ -216,10 +297,20 @@ try {
                         </div>
                     </div>
 
-                    <?php if ($role_id == 1 || $role_id == 2 || $ticket['created_by'] == $user_id || $ticket['assigned_to'] == $user_id): ?>
+                    <?php 
+                    // Only Admin and the Assigned Technician can see the Actions Card
+                    if ($role_id == 1 || ($role_id == 2 && $ticket['assigned_to'] == $user_id)): 
+                    ?>
                     <div class="card border-0 shadow-sm rounded-4 bg-dark text-white p-3">
-                        <h6 class="fw-bold mb-3 small text-uppercase" style="letter-spacing: 1px;">Ticket Actions</h6>
+                        <h6 class="fw-bold mb-3 small text-uppercase" style="letter-spacing: 1px;">Technician Actions</h6>
                         <div class="d-grid gap-2">
+                            
+                            <!-- Modify Ticket Button (Admin Only) -->
+                            <?php if ($role_id == 1): ?>
+                            <button type="button" class="btn btn-warning btn-sm fw-bold mb-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#modifyTicketModal">
+                                <i class="fas fa-edit me-2"></i>Modify Ticket
+                            </button>
+                            <?php endif; ?>
                             
                             <?php if ($ticket['status'] !== 'resolved'): ?>
                                 <a href="../actions/handle_tickets.php?action=update_status&id=<?php echo $ticket['id']; ?>&status=resolved" 
@@ -245,6 +336,12 @@ try {
                                 </a>
                                 <?php endif; ?>
 
+                                <?php if (($role_id == 1 || $ticket['assigned_to'] == $user_id) && $ticket['status'] != 'closed'): ?>
+                                <a href="consumables.php?ticket_id=<?php echo $ticket['id']; ?>" class="btn btn-outline-light btn-sm fw-bold mt-1">
+                                    <i class="fas fa-tint me-2"></i>Use Consumable
+                                </a>
+                                <?php endif; ?>
+
                                 <?php if ($role_id == 1): ?>
                                 <button class="btn btn-outline-light btn-sm fw-bold mt-1" data-bs-toggle="modal" data-bs-target="#assignModal">
                                     <i class="fas fa-user-tag me-2"></i>Assign to Tech
@@ -254,20 +351,19 @@ try {
                             <?php elseif ($ticket['status'] == 'resolved'): ?>
                                 <div class="text-center py-2 mb-2 bg-success bg-opacity-25 rounded border border-success">
                                     <i class="fas fa-check-circle text-success"></i> 
-                                    <span class="small text-success fw-bold ms-1">Mission Completed</span>
+                                    <span class="small text-success fw-bold ms-1"><?php echo ($ticket['created_by'] == $user_id) ? 'Awaiting your review' : 'Waiting for User Approval'; ?></span>
                                 </div>
                                 
                                 <a href="../actions/handle_tickets.php?action=update_status&id=<?php echo $ticket['id']; ?>&status=pending" 
                                    class="btn btn-outline-danger btn-sm fw-bold"
-                                   onclick="return confirm('Are you sure you want to revert this ticket to pending status?')">
+                                   onclick="return confirm('Revert to pending?')">
                                     <i class="fas fa-undo me-2"></i>Cancel Resolved
                                 </a>
 
-                                <?php if ($role_id == 1 || $role_id == 2): // Admin or Technician can close ?>
-                                <!-- Close Ticket Button -->
+                                <?php if ($role_id == 1): ?>
                                 <a href="../actions/handle_tickets.php?action=update_status&id=<?php echo $ticket['id']; ?>&status=closed"
                                    class="btn btn-secondary btn-sm fw-bold mt-1"
-                                   onclick="return confirm('Are you sure you want to close this ticket? It will be archived.')">
+                                   onclick="return confirm('Force close without user review?')">
                                     <i class="fas fa-archive me-2"></i>Close Ticket
                                 </a>
                                 <?php endif; ?>
@@ -329,6 +425,55 @@ function toggleManualSupplier(val) {
         </form>
     </div>
 </div>
+
+<!-- Modal for Modifying Ticket (Admin Only) -->
+<?php if ($role_id == 1): ?>
+<div class="modal fade" id="modifyTicketModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form action="../actions/handle_tickets.php" method="POST" class="modal-content text-dark border-0 shadow-lg rounded-4">
+            <div class="modal-header border-0 bg-light">
+                <h6 class="modal-title fw-bold">Modify Ticket #<?php echo $ticket['id']; ?></h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" name="ticket_id" value="<?php echo $ticket['id']; ?>">
+                <input type="hidden" name="action" value="edit_ticket">
+                <input type="hidden" name="back_url" value="../pages/view_ticket.php?id=<?php echo $ticket['id']; ?>">
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Ticket Title</label>
+                    <input type="text" name="title" class="form-control" value="<?php echo htmlspecialchars($ticket['title']); ?>" required>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold">Category</label>
+                        <select name="category" class="form-select">
+                            <option value="Hardware" <?php echo ($ticket['category'] == 'Hardware') ? 'selected' : ''; ?>>Hardware</option>
+                            <option value="Software" <?php echo ($ticket['category'] == 'Software') ? 'selected' : ''; ?>>Software</option>
+                            <option value="Network" <?php echo ($ticket['category'] == 'Network') ? 'selected' : ''; ?>>Network</option>
+                            <option value="Data Correction" <?php echo ($ticket['category'] == 'Data Correction') ? 'selected' : ''; ?>>Data Correction</option>
+                            <option value="Other" <?php echo ($ticket['category'] == 'Other') ? 'selected' : ''; ?>>Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold">Priority</label>
+                        <select name="priority" class="form-select">
+                            <option value="low" <?php echo ($ticket['priority'] == 'low') ? 'selected' : ''; ?>>Low</option>
+                            <option value="medium" <?php echo ($ticket['priority'] == 'medium') ? 'selected' : ''; ?>>Medium</option>
+                            <option value="high" <?php echo ($ticket['priority'] == 'high') ? 'selected' : ''; ?>>High</option>
+                            <option value="urgent" <?php echo ($ticket['priority'] == 'urgent') ? 'selected' : ''; ?>>Urgent</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 bg-light">
+                <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+<?php endif; ?>
 
 <!-- NEW: Modal for Resolving Ticket with Notes -->
 <div class="modal fade" id="resolveTicketModal" tabindex="-1" aria-hidden="true">

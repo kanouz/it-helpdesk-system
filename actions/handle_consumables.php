@@ -7,11 +7,29 @@ if (isset($_POST['add_new'])) {
     $name = htmlspecialchars($_POST['name']);
     $qty = (int)$_POST['quantity'];
     $min = (int)$_POST['min_threshold'];
+    $unit = htmlspecialchars($_POST['unit']);
 
-    $stmt = $pdo->prepare("INSERT INTO consumables (name, quantity, min_threshold) VALUES (?, ?, ?)");
-    $stmt->execute([$name, $qty, $min]);
+    $stmt = $pdo->prepare("INSERT INTO consumables (name, quantity, min_threshold, unit) VALUES (?, ?, ?, ?)");
+    $stmt->execute([$name, $qty, $min, $unit]);
 
     header("Location: ../pages/consumables.php?msg=added");
+    exit();
+}
+
+// 3. Modify Existing Item (Fix Mistakes)
+if (isset($_POST['edit_item'])) {
+    $id = (int)$_POST['consumable_id'];
+    $name = htmlspecialchars($_POST['name']);
+    $qty = (int)$_POST['quantity'];
+    $min = (int)$_POST['min_threshold'];
+    $unit = $_POST['unit'];
+
+    $stmt = $pdo->prepare("UPDATE consumables SET name = ?, quantity = ?, min_threshold = ?, unit = ? WHERE id = ?");
+    if ($stmt->execute([$name, $qty, $min, $unit, $id])) {
+        header("Location: ../pages/consumables.php?msg=updated");
+    } else {
+        header("Location: ../pages/consumables.php?error=update_failed");
+    }
     exit();
 }
 

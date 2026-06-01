@@ -72,11 +72,36 @@ $locs = $pdo->query("SELECT l.*, d.name as dep_name
                         <tr>
                             <td class="ps-3"><?php echo $d['name']; ?></td>
                             <td class="text-end">
+                                <button class="btn btn-link btn-sm text-primary p-0 me-2" data-bs-toggle="modal" data-bs-target="#editDepModal<?php echo $d['id']; ?>">
+                                    <i class="fas fa-edit"></i>
+                                </button>
                                 <a href="../actions/process_organization.php?action=delete_department&id=<?php echo $d['id']; ?>" class="btn btn-link btn-sm text-danger" onclick="return confirm('Delete this department?')">
                                     <i class="fas fa-trash"></i>
                                 </a>
                             </td>
                         </tr>
+
+                        <!-- Edit Department Modal -->
+                        <div class="modal fade" id="editDepModal<?php echo $d['id']; ?>" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-sm modal-dialog-centered">
+                                <form action="../actions/process_organization.php" method="POST" class="modal-content border-0 shadow-lg rounded-4">
+                                    <div class="modal-header border-0">
+                                        <h6 class="fw-bold mb-0">Edit Department</h6>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body py-0">
+                                        <input type="hidden" name="dept_id" value="<?php echo $d['id']; ?>">
+                                        <div class="mb-3">
+                                            <label class="form-label small">Name</label>
+                                            <input type="text" name="name" class="form-control" value="<?php echo htmlspecialchars($d['name']); ?>" required>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer border-0">
+                                        <button type="submit" name="update_department" class="btn btn-primary btn-sm w-100">Update</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
@@ -99,11 +124,47 @@ $locs = $pdo->query("SELECT l.*, d.name as dep_name
                             <td class="ps-3 fw-bold"><?php echo $l['name']; ?></td>
                             <td><span class="badge bg-light text-dark border"><?php echo $l['dep_name'] ?? 'General'; ?></span></td>
                             <td class="text-end">
+                                <button class="btn btn-link btn-sm text-primary p-0 me-2" data-bs-toggle="modal" data-bs-target="#editLocModal<?php echo $l['id']; ?>">
+                                    <i class="fas fa-edit"></i>
+                                </button>
                                 <a href="../actions/process_organization.php?action=delete_location&id=<?php echo $l['id']; ?>" class="btn btn-link btn-sm text-danger" onclick="return confirm('Delete this location?')">
                                     <i class="fas fa-trash"></i>
                                 </a>
                             </td>
                         </tr>
+
+                        <!-- Edit Location Modal -->
+                        <div class="modal fade" id="editLocModal<?php echo $l['id']; ?>" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <form action="../actions/process_organization.php" method="POST" class="modal-content border-0 shadow-lg rounded-4">
+                                    <div class="modal-header border-0">
+                                        <h6 class="fw-bold mb-0">Edit Location</h6>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <input type="hidden" name="location_id" value="<?php echo $l['id']; ?>">
+                                        <div class="mb-3">
+                                            <label class="form-label small">Location Name</label>
+                                            <input type="text" name="name" class="form-control" value="<?php echo htmlspecialchars($l['name']); ?>" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label small">Link to Department</label>
+                                            <select name="department_id" class="form-select">
+                                                <option value="">General</option>
+                                                <?php foreach($deps as $dept_opt): ?>
+                                                    <option value="<?php echo $dept_opt['id']; ?>" <?php echo ($l['department_id'] == $dept_opt['id']) ? 'selected' : ''; ?>>
+                                                        <?php echo htmlspecialchars($dept_opt['name']); ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer border-0">
+                                        <button type="submit" name="update_location" class="btn btn-primary btn-sm px-4">Save Changes</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
                         <?php endforeach; ?>
                     </tbody>
                 </table>

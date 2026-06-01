@@ -2,8 +2,18 @@
 session_start();
 require_once '../config/db.php';
 
+// Access Control: Only Admins (role_id 1) and Technicians (role_id 2) can access this page
+if (!isset($_SESSION['user_id']) || ($_SESSION['role_id'] != 1 && $_SESSION['role_id'] != 2)) {
+    header("Location: my_workspace.php"); // Redirect employees to their workspace
+    exit();
+}
+
 // جلب البيانات مع الـ JOINs الضرورية
 try {
+    $type_filter = $_GET['type'] ?? '';
+    $status_filter = $_GET['status'] ?? '';
+    $warranty_filter = $_GET['filter'] ?? '';
+    
     $query = "SELECT a.*, 
                      t.name as type_name, 
                      s.name as supplier_name, 
@@ -11,10 +21,26 @@ try {
               FROM assets a
               LEFT JOIN asset_types t ON a.asset_type_id = t.id
               LEFT JOIN suppliers s ON a.supplier_id = s.id
-              LEFT JOIN users u ON a.assigned_to = u.id
-              ORDER BY a.created_at DESC";
+              LEFT JOIN users u ON a.assigned_to = u.id";
+              
+    $where = [];
+    $params = [];
     
-    $stmt = $pdo->query($query);
+    if ($type_filter) { $where[] = "a.asset_type_id = ?"; $params[] = $type_filter; }
+    if ($status_filter) { $where[] = "a.status = ?"; $params[] = $status_filter; }
+    
+    if ($warranty_filter == 'expiring') {
+        $where[] = "a.warranty_expiry BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 30 DAY)";
+    }
+    
+    if (!empty($where)) {
+        $query .= " WHERE " . implode(" AND ", $where);
+    }
+    
+    $query .= " ORDER BY a.created_at DESC";
+    
+    $stmt = $pdo->prepare($query);
+    $stmt->execute($params);
     $assets = $stmt->fetchAll();
 
     // جلب الأنواع والمزودين والمستخدمين (من أجل الـ Modal)
@@ -55,9 +81,39 @@ try {
                     <h4 class="fw-bold mb-0">IT Assets Inventory</h4>
                     <p class="text-muted small">Track and manage company hardware and software licenses</p>
                 </div>
-                <button class="btn btn-primary rounded-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#addAssetModal">
-                    <i class="fas fa-plus me-2"></i>Register New Asset
-                </button>
+                <?php if($_SESSION['role_id'] == 1): ?>
+                    <button class="btn btn-primary rounded-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#addAssetModal">
+                        <i class="fas fa-plus me-2"></i>Register New Asset
+                    </button>
+                <?php endif; ?>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <form class="card-body row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Filter by Category</label>
+                        <select name="type" class="form-select border-0 bg-light">
+                            <option value="">All Categories</option>
+                            <?php foreach ($types as $t): ?>
+                                <option value="<?php echo $t['id']; ?>" <?php echo $type_filter == $t['id'] ? 'selected' : ''; ?>><?php echo htmlspecialchars($t['name']); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Filter by Status</label>
+                        <select name="status" class="form-select border-0 bg-light">
+                            <option value="">All Statuses</option>
+                            <?php foreach (['Available', 'Deployed', 'In Repair', 'Broken'] as $st): ?>
+                                <option value="<?php echo $st; ?>" <?php echo $status_filter == $st ? 'selected' : ''; ?>><?php echo $st; ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-dark w-100">Apply Filters</button>
+                        <a href="assets.php" class="btn btn-light border w-100">Clear</a>
+                    </div>
+                </form>
             </div>
 
             <div class="row g-3 mb-4 text-center">
@@ -125,12 +181,18 @@ try {
                                     <div class="small fw-semibold"><?php echo $asset['assigned_user'] ?: '<span class="text-muted italic">In Stock</span>'; ?></div>
                                 </td>
                                 <td class="text-end pe-4">
-                                    <a href="asset_details.php?id=<?php echo $asset['id']; ?>" class="btn btn-sm btn-outline-info border-0"><i class="fas fa-eye"></i></a>
-                                    <button class="btn btn-sm btn-outline-primary border-0" 
-                                            data-bs-toggle="modal" 
-                                            data-bs-target="#editAssetModal<?php echo $asset['id']; ?>">
-                                        <i class="fas fa-edit"></i>
-                                    </button>
+                                    <a href="asset_details.php?id=<?php echo $asset['id']; ?>" class="btn btn-sm btn-outline-info border-0" title="View Details"><i class="fas fa-eye"></i></a>
+                                    <?php if($_SESSION['role_id'] == 1): ?>
+                                        <button class="btn btn-sm btn-outline-primary border-0" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#editAssetModal<?php echo $asset['id']; ?>">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    <?php else: ?>
+                                        <a href="create_ticket.php?asset_id=<?php echo $asset['id']; ?>&subject=Edit%20Request&from=assets" class="btn btn-sm btn-outline-warning border-0" title="Request Data Correction">
+                                            <i class="fas fa-file-signature"></i>
+                                        </a>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>

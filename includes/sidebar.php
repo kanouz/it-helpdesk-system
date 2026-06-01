@@ -8,11 +8,18 @@
     <ul class="nav nav-pills flex-column px-3">
         <?php $current_page = basename($_SERVER['PHP_SELF']); ?>
         <li class="nav-item">
-            <a href="dashboard.php" class="nav-link <?php echo $current_page == 'dashboard.php' ? 'active' : ''; ?>">
-                <i class="fas fa-tachometer-alt me-2"></i> Dashboard
-            </a>
+            <?php if(isset($_SESSION['role_id']) && $_SESSION['role_id'] == 3): ?>
+                <a href="my_workspace.php" class="nav-link <?php echo $current_page == 'my_workspace.php' ? 'active' : ''; ?>">
+                    <i class="fas fa-th-large me-2"></i> My Workspace
+                </a>
+            <?php else: ?>
+                <a href="dashboard.php" class="nav-link <?php echo $current_page == 'dashboard.php' ? 'active' : ''; ?>">
+                    <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                </a>
+            <?php endif; ?>
         </li>
 
+        <?php if(isset($_SESSION['role_id']) && $_SESSION['role_id'] != 3): ?>
         <li class="nav-item mt-3">
             <small class="text-muted px-2 text-uppercase" style="font-size: 0.7rem;">Inventory</small>
             <a href="#invSub" data-bs-toggle="collapse" class="nav-link dropdown-toggle mt-1 <?php echo in_array($current_page, ['assets.php', 'consumables.php', 'suppliers.php']) ? 'active' : ''; ?>">
@@ -24,6 +31,7 @@
                 <li><a href="suppliers.php" class="nav-link small"><i class="fas fa-truck-moving me-2"></i> Suppliers</a></li>
             </ul>
         </li>
+        <?php endif; ?>
 
         <li class="nav-item mt-3">
             <small class="text-muted px-2 text-uppercase" style="font-size: 0.7rem;">Support</small>

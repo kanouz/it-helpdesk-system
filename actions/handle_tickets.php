@@ -2,6 +2,36 @@
 session_start();
 require_once '../config/db.php';
 
+// Handle Ticket Modification (Admin Only)
+if (isset($_POST['action']) && $_POST['action'] == 'edit_ticket' && $_SESSION['role_id'] == 1) {
+    $ticket_id = $_POST['ticket_id'];
+    $priority = $_POST['priority'];
+    $category = $_POST['category'];
+    $title = htmlspecialchars(trim($_POST['title']));
+    
+    $stmt = $pdo->prepare("UPDATE tickets SET priority = ?, category = ?, title = ? WHERE id = ?");
+    $stmt->execute([$priority, $category, $title, $ticket_id]);
+    
+    $back = $_POST['back_url'] ?? "../pages/view_ticket.php?id=$ticket_id";
+    header("Location: " . $back . "&msg=ticket_updated");
+    exit();
+}
+
+// Handle Closure with Review (Creator Only)
+if (isset($_POST['action']) && $_POST['action'] == 'close_with_review') {
+    $ticket_id = $_POST['ticket_id'];
+    $rating = (int)$_POST['rating'];
+    $notes = htmlspecialchars($_POST['closure_notes']);
+    $user_id = $_SESSION['user_id'];
+
+    // Ensure only creator can review and close their own ticket
+    $stmt = $pdo->prepare("UPDATE tickets SET status = 'closed', rating = ?, closure_notes = ? WHERE id = ? AND created_by = ?");
+    $stmt->execute([$rating, $notes, $ticket_id, $user_id]);
+
+    header("Location: ../pages/view_ticket.php?id=$ticket_id&msg=ticket_closed");
+    exit();
+}
+
 // 1. عملية التعيين (Assign)
 if (isset($_POST['submit_assign'])) {
     $ticket_id = $_POST['ticket_id'];

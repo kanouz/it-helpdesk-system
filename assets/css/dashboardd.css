@@ -1,0 +1,764 @@
+/* ═══════════════════════════════════════════════════════════════
+   IT Helpdesk & Asset Management — Dashboard Stylesheet
+   Clean Code: Separated from PHP logic for maintainability.
+   Font: Figtree (geometric, warm, modern) + JetBrains Mono (data)
+   ═══════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ─── 1. Design Tokens ──────────────────────────────────────── */
+:root {
+  /* Brand Palette */
+  --blue:          #3b82f6;
+  --blue-hover:    #2563eb;
+  --blue-light:    #eff6ff;
+  --blue-mid:      #60a5fa;
+  --blue-muted:    #bfdbfe;
+
+  --green:         #10b981;
+  --green-hover:   #059669;
+  --green-light:   #ecfdf5;
+  --green-muted:   #a7f3d0;
+
+  --amber:         #f59e0b;
+  --amber-light:   #fef3c7;
+  --amber-muted:   #fde68a;
+
+  --red:           #ef4444;
+  --red-light:     #fef2f2;
+  --red-muted:     #fecaca;
+
+  --sky:           #0ea5e9;
+  --sky-light:     #f0f9ff;
+
+  --violet:        #7c3aed;
+  --violet-light:  #f5f3ff;
+
+  --rose:          #f43f5e;
+  --rose-light:    #fff1f2;
+
+  --teal:          #14b8a6;
+  --teal-light:    #f0fdfa;
+
+  /* Neutral Slate Scale */
+  --slate-950:     #020617;
+  --slate-900:     #0f172a;
+  --slate-800:     #1e293b;
+  --slate-700:     #334155;
+  --slate-600:     #475569;
+  --slate-500:     #64748b;
+  --slate-400:     #94a3b8;
+  --slate-300:     #cbd5e1;
+  --slate-200:     #e2e8f0;
+  --slate-100:     #f1f5f9;
+  --slate-50:      #f8fafc;
+
+  /* Shadows */
+  --shadow-xs:     0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --shadow-sm:     0 1px 3px 0 rgb(0 0 0 / 0.07), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+  --shadow-md:     0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.04);
+  --shadow-lg:     0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+  --shadow-xl:     0 20px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.04);
+  --shadow-card:   0 0 0 1px var(--slate-200), var(--shadow-md);
+  --shadow-glow-blue:  0 0 0 3px rgb(59 130 246 / 0.15);
+  --shadow-glow-green: 0 0 0 3px rgb(16 185 129 / 0.15);
+
+  /* Borders & Radii */
+  --radius-xs:     4px;
+  --radius-sm:     8px;
+  --radius-md:     12px;
+  --radius-lg:     16px;
+  --radius-xl:     20px;
+  --radius-2xl:    24px;
+  --radius-full:   9999px;
+
+  /* Typography */
+  --font-sans:     'Figtree', system-ui, -apple-system, sans-serif;
+  --font-mono:     'JetBrains Mono', ui-monospace, monospace;
+
+  /* Motion */
+  --ease-out:      cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out:   cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 350ms;
+  --transition:    all var(--duration-base) var(--ease-in-out);
+}
+
+/* ─── 2. Base Reset & Typography ────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--slate-50);
+  color: var(--slate-700);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── 3. Layout ─────────────────────────────────────────────── */
+.main-content {
+  min-height: 100vh;
+  background: var(--slate-50);
+}
+
+.page-body {
+  padding: 2rem 2.25rem 4rem;
+  max-width: 1600px;
+}
+
+/* ─── 4. Page Header / Greeting ─────────────────────────────── */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--slate-200);
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.page-header-left {}
+
+.page-greeting {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--slate-800);
+  margin: 0 0 0.25rem;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.page-subtitle {
+  font-size: 0.875rem;
+  color: var(--slate-400);
+  margin: 0;
+  font-weight: 400;
+}
+
+.page-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* Role Badge */
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+}
+
+.role-badge i { font-size: 0.625rem; }
+
+.role-admin    { background: var(--blue-light);   color: var(--blue);   border-color: var(--blue-muted); }
+.role-tech     { background: var(--violet-light); color: var(--violet); border-color: #ddd6fe; }
+.role-employee { background: var(--green-light);  color: var(--green);  border-color: var(--green-muted); }
+
+/* Date chip */
+.date-chip {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--slate-500);
+  background: #fff;
+  border: 1px solid var(--slate-200);
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-xs);
+  font-family: var(--font-mono);
+}
+
+/* ─── 5. Section Labels ──────────────────────────────────────── */
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--slate-400);
+  margin: 0 0 1rem;
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--slate-200);
+}
+
+/* ─── 6. KPI Metric Cards ───────────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2.25rem;
+}
+
+.kpi-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: var(--radius-xl);
+  padding: 1.375rem 1.5rem 1.25rem;
+  box-shadow: var(--shadow-card);
+  text-decoration: none;
+  color: inherit;
+  overflow: hidden;
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-in-out),
+    border-color var(--duration-base) var(--ease-in-out);
+  border: 1px solid var(--slate-200);
+  cursor: pointer;
+}
+
+/* Subtle top accent line */
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--kpi-color, var(--slate-300));
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-in-out);
+}
+
+/* Glow background blob */
+.kpi-card::after {
+  content: '';
+  position: absolute;
+  bottom: -20px; right: -20px;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: var(--kpi-color, transparent);
+  opacity: 0.06;
+  transition: opacity var(--duration-base) var(--ease-in-out), transform var(--duration-slow) var(--ease-out);
+}
+
+.kpi-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-xl), 0 0 0 1px var(--kpi-color, var(--slate-300));
+  border-color: transparent;
+  color: inherit;
+  text-decoration: none;
+}
+
+.kpi-card:hover::before { opacity: 1; }
+.kpi-card:hover::after  { opacity: 0.1; transform: scale(1.3); }
+
+/* Non-link cards */
+.kpi-card-static { cursor: default; }
+.kpi-card-static:hover { transform: none; box-shadow: var(--shadow-card); }
+
+/* Colour tokens per variant */
+.kpi-blue    { --kpi-color: var(--blue);   --kpi-bg: var(--blue-light);   }
+.kpi-red     { --kpi-color: var(--red);    --kpi-bg: var(--red-light);    }
+.kpi-amber   { --kpi-color: var(--amber);  --kpi-bg: var(--amber-light);  }
+.kpi-green   { --kpi-color: var(--green);  --kpi-bg: var(--green-light);  }
+.kpi-sky     { --kpi-color: var(--sky);    --kpi-bg: var(--sky-light);    }
+.kpi-violet  { --kpi-color: var(--violet); --kpi-bg: var(--violet-light); }
+.kpi-teal    { --kpi-color: var(--teal);   --kpi-bg: var(--teal-light);   }
+.kpi-slate   { --kpi-color: var(--slate-500); --kpi-bg: var(--slate-100); }
+.kpi-rose    { --kpi-color: var(--rose);   --kpi-bg: var(--rose-light);   }
+
+/* KPI Card internals */
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.875rem;
+}
+
+.kpi-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--kpi-bg, var(--slate-100));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: var(--kpi-color, var(--slate-500));
+  transition:
+    background var(--duration-base) var(--ease-in-out),
+    color var(--duration-fast) var(--ease-in-out),
+    transform var(--duration-base) var(--ease-out);
+  flex-shrink: 0;
+}
+
+.kpi-card:hover .kpi-icon-wrap {
+  background: var(--kpi-color, var(--slate-400));
+  color: #fff;
+  transform: scale(1.08) rotate(-3deg);
+}
+
+.kpi-trend {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+}
+
+.kpi-trend-up   { color: var(--green); background: var(--green-light); }
+.kpi-trend-down { color: var(--red);   background: var(--red-light);   }
+.kpi-trend-neu  { color: var(--slate-500); background: var(--slate-100); }
+
+.kpi-value {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--slate-800);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin-bottom: 4px;
+}
+
+.kpi-value.money {
+  font-size: 1.25rem;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--slate-400);
+}
+
+/* ─── 7. Chart Section ──────────────────────────────────────── */
+.charts-section { margin-bottom: 2.25rem; }
+
+.chart-card {
+  background: #fff;
+  border-radius: var(--radius-xl);
+  padding: 1.5rem 1.75rem 1.75rem;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--slate-200);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chart-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.chart-icon-pill {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.cip-blue   { background: var(--blue-light);   color: var(--blue); }
+.cip-green  { background: var(--green-light);  color: var(--green); }
+.cip-amber  { background: var(--amber-light);  color: var(--amber); }
+.cip-violet { background: var(--violet-light); color: var(--violet); }
+.cip-teal   { background: var(--teal-light);   color: var(--teal); }
+
+.chart-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--slate-800);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.chart-subtitle {
+  font-size: 0.6875rem;
+  color: var(--slate-400);
+  margin: 0;
+}
+
+.chart-meta-badge {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--slate-400);
+  background: var(--slate-100);
+  border: 1px solid var(--slate-200);
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+}
+
+.chart-canvas-wrap {
+  flex: 1;
+  position: relative;
+  min-height: 220px;
+}
+
+/* ─── 8. Activity Log Card ──────────────────────────────────── */
+.activity-section { margin-bottom: 2rem; }
+
+.activity-card {
+  background: #fff;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--slate-200);
+  overflow: hidden;
+}
+
+.activity-card-header {
+  padding: 1.375rem 1.75rem;
+  border-bottom: 1px solid var(--slate-100);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.activity-card-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--slate-800);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.activity-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+/* Live indicator */
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--green);
+  background: var(--green-light);
+  border: 1px solid var(--green-muted);
+  border-radius: var(--radius-full);
+  padding: 4px 10px;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: blink 2.4s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.25; transform: scale(0.8); }
+}
+
+/* View-all link */
+.view-all-link {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  transition: background var(--duration-fast) var(--ease-in-out);
+}
+
+.view-all-link:hover {
+  background: var(--blue-light);
+  color: var(--blue-hover);
+}
+
+/* ─── 9. Table ──────────────────────────────────────────────── */
+.activity-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+}
+
+.activity-table thead th {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--slate-400);
+  background: var(--slate-50);
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--slate-100);
+  white-space: nowrap;
+}
+
+.activity-table tbody tr {
+  border-bottom: 1px solid var(--slate-100);
+  transition: background var(--duration-fast) linear;
+}
+
+.activity-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.activity-table tbody tr:hover {
+  background: var(--slate-50);
+}
+
+.activity-table tbody td {
+  padding: 0.9375rem 1.5rem;
+  vertical-align: middle;
+  font-size: 0.875rem;
+  color: var(--slate-700);
+  border: none;
+}
+
+/* Ticket ID */
+.ticket-id {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--blue);
+  background: var(--blue-light);
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  border: 1px solid var(--blue-muted);
+}
+
+/* Ticket Title */
+.ticket-title {
+  font-weight: 500;
+  color: var(--slate-800);
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+
+.ticket-category-tag {
+  display: inline-block;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--slate-400);
+  margin-top: 2px;
+}
+
+/* Date */
+.ticket-date {
+  color: var(--slate-400);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+
+/* ─── 10. Status & Priority Pills ───────────────────────────── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: 0.03em;
+  border: 1px solid transparent;
+}
+
+.pill-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pill-open {
+  color: var(--blue);
+  background: var(--blue-light);
+  border-color: var(--blue-muted);
+}
+.pill-open .pill-dot { background: var(--blue); }
+
+.pill-resolved {
+  color: var(--green);
+  background: var(--green-light);
+  border-color: var(--green-muted);
+}
+.pill-resolved .pill-dot { background: var(--green); }
+
+.pill-pending {
+  color: var(--amber);
+  background: var(--amber-light);
+  border-color: var(--amber-muted);
+}
+.pill-pending .pill-dot { background: var(--amber); }
+
+.pill-closed {
+  color: var(--slate-500);
+  background: var(--slate-100);
+  border-color: var(--slate-200);
+}
+.pill-closed .pill-dot { background: var(--slate-400); }
+
+.pill-urgent {
+  color: var(--red);
+  background: var(--red-light);
+  border-color: var(--red-muted);
+}
+.pill-urgent .pill-dot { background: var(--red); }
+
+.pill-high {
+  color: var(--amber);
+  background: var(--amber-light);
+  border-color: var(--amber-muted);
+}
+.pill-high .pill-dot { background: var(--amber); }
+
+.pill-normal {
+  color: var(--slate-500);
+  background: var(--slate-100);
+  border-color: var(--slate-200);
+}
+.pill-normal .pill-dot { background: var(--slate-300); }
+
+/* ─── 11. Empty State ───────────────────────────────────────── */
+.empty-state {
+  padding: 4.5rem 2rem;
+  text-align: center;
+}
+
+.empty-icon-ring {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--green-light);
+  border: 2px solid var(--green-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.25rem;
+  font-size: 1.875rem;
+  color: var(--green);
+}
+
+.empty-state-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--slate-800);
+  margin: 0 0 0.375rem;
+  letter-spacing: -0.01em;
+}
+
+.empty-state-sub {
+  font-size: 0.875rem;
+  color: var(--slate-400);
+  margin: 0;
+  max-width: 320px;
+  margin-inline: auto;
+}
+
+/* ─── 12. Summary Bar (chart footer stats) ──────────────────── */
+.chart-summary-bar {
+  display: flex;
+  gap: 1.25rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--slate-100);
+  flex-wrap: wrap;
+}
+
+.csb-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.csb-value {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--slate-800);
+  letter-spacing: -0.03em;
+  font-family: var(--font-mono);
+}
+
+.csb-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--slate-400);
+}
+
+/* ─── 13. Stagger Load Animation ───────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.kpi-card,
+.chart-card,
+.activity-card {
+  animation: fadeUp var(--duration-slow) var(--ease-out) both;
+}
+
+.kpi-card:nth-child(1)  { animation-delay: 0.04s; }
+.kpi-card:nth-child(2)  { animation-delay: 0.08s; }
+.kpi-card:nth-child(3)  { animation-delay: 0.12s; }
+.kpi-card:nth-child(4)  { animation-delay: 0.16s; }
+.kpi-card:nth-child(5)  { animation-delay: 0.20s; }
+.kpi-card:nth-child(6)  { animation-delay: 0.24s; }
+.kpi-card:nth-child(7)  { animation-delay: 0.28s; }
+.kpi-card:nth-child(8)  { animation-delay: 0.32s; }
+
+.chart-card:nth-child(1) { animation-delay: 0.30s; }
+.chart-card:nth-child(2) { animation-delay: 0.38s; }
+.chart-card:nth-child(3) { animation-delay: 0.46s; }
+
+.activity-card { animation-delay: 0.50s; }
+
+/* ─── 14. Responsive ────────────────────────────────────────── */
+@media (max-width: 1199px) {
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .page-body       { padding: 1.25rem 1rem 2.5rem; }
+  .kpi-grid        { grid-template-columns: repeat(2, 1fr); }
+  .page-greeting   { font-size: 1.25rem; }
+  .chart-canvas-wrap { min-height: 180px; }
+  .activity-table thead th,
+  .activity-table tbody td { padding-left: 1rem; padding-right: 1rem; }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+}

@@ -21,8 +21,12 @@ if (isset($_POST['login_btn'])) {
             $_SESSION['user_name'] = $user['name'];
             $_SESSION['role_id'] = $user['role_id'];
 
-            // 4. Redirect l-dashboard
-            header("Location: ../pages/dashboard.php");
+            // 4. Redirect based on role
+            if ($user['role_id'] == 3) {
+                header("Location: ../pages/my_workspace.php");
+            } else {
+                header("Location: ../pages/dashboard.php");
+            }
             exit();
 
         } else {
