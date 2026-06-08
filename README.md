@@ -1,9 +1,8 @@
-# IT Helpdesk System
-
 # 🖥️ IT Helpdesk & Asset Management System
 
-A web-based IT Asset and Helpdesk Management System.
-A professional web-based application designed to streamline IT support operations and hardware inventory tracking. Built with focus on security, role-based access, and real-time analytics.
+A professional web-based application designed to streamline IT support operations and hardware inventory tracking. Built with a focus on security, role-based access, and real-time analytics.
+
+---
 
 ## Features
 
@@ -15,26 +14,6 @@ A professional web-based application designed to streamline IT support operation
 - 📜 **Audit Logs**: Detailed tracking of administrative actions for accountability.
 - 📄 **PDF Export**: Generate professional IT operation reports instantly.
 
-- Ticket Management
-- Asset Tracking
-- User Roles (Admin, Technician, Employee)
-- Dashboard & Reports
-
-## 🚀 Installation
-
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/yourusername/it-helpdesk-system.git
-   ```
-2. **Setup Database**:
-   - Create a database named `it_helpdesk` in MySQL.
-   - Import the provided SQL structure (usually `database.sql`).
-3. **Configuration**:
-   - Update `config/db.php` with your local database credentials.
-4. **Run**:
-   - Place the folder in your server root (XAMPP/htdocs).
-   - Access via `http://localhost/it-helpdesk-system/`.
-
 ## Tech Stack
 
 - **Backend**: PHP 8.x (Vanilla)
@@ -42,20 +21,19 @@ A professional web-based application designed to streamline IT support operation
 - **Frontend**: Bootstrap 5, FontAwesome 6, Plus Jakarta Sans font
 - **Charts**: Chart.js 4.4
 
-- PHP
-- MySQL
-- Bootstrap
-
-## 🔑 Default Credentials
-
-| Role           | Email               | Password   |
-| :------------- | :------------------ | :--------- |
-| **Admin**      | `admin@company.com` | `admin123` |
-| **Technician** | `tech@company.com`  | `tech123`  |
-
 ## 📸 Screenshots
 
-_(Add your screenshots here later)_
+#### Main Dashboard (Admin)
+
+![Dashboard Overview](assets/screenshots/dashboard.png)
+
+#### Ticket Management
+
+![Tickets List](assets/screenshots/tickets.png)
+
+#### Asset Inventory
+
+![Asset Inventory](assets/screenshots/assets.png)
 
 ---
 
