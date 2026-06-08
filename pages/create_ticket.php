@@ -1,11 +1,6 @@
 <?php
-session_start();
+require_once '../config/session_guard.php';
 require_once '../config/db.php';
-
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
-    exit();
-}
 
 $user_id = $_SESSION['user_id'];
 
@@ -90,10 +85,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 </head>
 <body class="bg-light">
 
-<div class="d-flex">
+<div id="wrapper">
     <?php include '../includes/sidebar.php'; ?>
 
-    <div class="main-content w-100" id="content">
+    <div class="main-content" id="content">
         <?php include '../includes/navbar.php'; ?>
 
         <div class="p-4">
@@ -101,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 <a href="<?php echo $back_url; ?>" class="btn btn-sm btn-outline-secondary mb-2">
                     <i class="fas fa-arrow-left me-1"></i> Back to List
                 </a>
-                <h4 class="fw-bold">Create New Ticket</h4>
+                <h4 class="fw-bold"><?php echo !empty($pre_subject) ? $pre_subject : 'Create New Ticket'; ?></h4>
                 <p class="text-muted">Describe your technical issue and we will help you shortly.</p>
             </div>
 
@@ -111,7 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         <form action="" method="POST" enctype="multipart/form-data">
                             <div class="mb-3">
                                 <label for="title" class="form-label fw-bold">Issue Title</label>
-                                <input type="text" id="title" name="title" class="form-control" placeholder="Briefly describe the issue" value="<?php echo $pre_subject; ?>" required>
+                                <input type="text" id="title" name="title" class="form-control" placeholder="Briefly describe the issue" value="<?php echo $pre_subject; ?>" required autocomplete="off">
                             </div>
 
                             <div class="row">
@@ -153,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
                             <div class="mb-4">
                                 <label for="description" class="form-label fw-bold">Detailed Description</label>
-                                <textarea id="description" name="description" class="form-control" rows="5" placeholder="Explain the problem in detail..." required></textarea>
+                                <textarea id="description" name="description" class="form-control" rows="5" placeholder="Explain the problem in detail..." required autocomplete="off"></textarea>
                             </div>
 
                             <div class="mb-4">

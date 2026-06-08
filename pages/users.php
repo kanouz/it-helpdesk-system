@@ -1,8 +1,8 @@
 <?php
-session_start();
+require_once '../config/session_guard.php';
 require_once '../config/db.php';
 
-if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 1) {
+if ($_SESSION['role_id'] != 1) {
     header("Location: dashboard.php");
     exit();
 }
@@ -35,10 +35,10 @@ $users = $stmt->fetchAll();
     <link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
 <body class="bg-light">
-    <div class="d-flex" id="wrapper">
+    <div id="wrapper">
         <?php include '../includes/sidebar.php'; ?>
         
-        <div class="main-content w-100" id="page-content-wrapper">
+        <div class="main-content" id="content">
             <?php include '../includes/navbar.php'; ?>
             <?php if(isset($_GET['success'])): ?>
     <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-4 mb-4" role="alert">
@@ -68,12 +68,12 @@ $users = $stmt->fetchAll();
                 <div class="card border-0 shadow-sm rounded-4 mb-4">
                     <form class="card-body row g-3 align-items-end">
                         <div class="col-md-5">
-                            <label class="form-label small fw-bold">Search User</label>
-                            <input type="text" name="search" class="form-control border-0 bg-light" placeholder="Name or email..." value="<?php echo htmlspecialchars($search); ?>">
+                            <label for="filter_search" class="form-label small fw-bold">Search User</label>
+                            <input type="text" id="filter_search" name="search" class="form-control border-0 bg-light" placeholder="Name or email..." value="<?php echo htmlspecialchars($search); ?>">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label small fw-bold">Role Filter</label>
-                            <select name="role" class="form-select border-0 bg-light">
+                            <label for="filter_role" class="form-label small fw-bold">Role Filter</label>
+                            <select id="filter_role" name="role" class="form-select border-0 bg-light">
                                 <option value="">All Roles</option>
                                 <option value="1" <?php echo $role_filter == '1' ? 'selected' : ''; ?>>Admin</option>
                                 <option value="2" <?php echo $role_filter == '2' ? 'selected' : ''; ?>>Technician</option>
@@ -103,7 +103,7 @@ $users = $stmt->fetchAll();
                                 <tr>
                                     <td class="ps-4">
                                         <div class="fw-bold text-dark"><?php echo htmlspecialchars($u['name']); ?></div>
-                                        <div class="small text-muted"><?php echo $u['email']; ?></div>
+                                        <div class="small text-muted"><?php echo htmlspecialchars($u['email']); ?></div>
                                     </td>
                                     <td>
                                         <?php 
@@ -149,7 +149,7 @@ $users = $stmt->fetchAll();
                     <div class="modal-body p-4">
                         <div class="mb-3">
                             <label for="add_name" class="form-label small fw-bold">Full Name</label>
-                            <input type="text" id="add_name" name="name" class="form-control bg-light border-0" required>
+                            <input type="text" id="add_name" name="name" class="form-control bg-light border-0" required autocomplete="name">
                         </div>
                         <div class="mb-3">
                             <label for="add_email" class="form-label small fw-bold">Email</label>
@@ -157,7 +157,12 @@ $users = $stmt->fetchAll();
                         </div>
                         <div class="mb-3">
                             <label for="add_password" class="form-label small fw-bold">Password</label>
-                            <input type="password" id="add_password" name="password" class="form-control bg-light border-0" required autocomplete="new-password">
+                            <div class="input-group">
+                                <input type="password" id="add_password" name="password" class="form-control bg-light border-0" required autocomplete="new-password">
+                                <button class="btn btn-light border-0 bg-light" type="button" onclick="togglePassword('add_password', this)">
+                                    <i class="fas fa-eye text-muted"></i>
+                                </button>
+                            </div>
                         </div>
                         <div class="mb-3">
                             <label for="add_role" class="form-label small fw-bold">Role</label>
@@ -189,17 +194,22 @@ $users = $stmt->fetchAll();
                     <div class="modal-body p-4">
                         <div class="mb-3">
                             <label for="edit_name_<?php echo $u['id']; ?>" class="form-label small fw-bold">Full Name</label>
-                            <input type="text" id="edit_name_<?php echo $u['id']; ?>" name="name" class="form-control bg-light border-0" value="<?php echo htmlspecialchars($u['name']); ?>" required>
+                            <input type="text" id="edit_name_<?php echo $u['id']; ?>" name="name" class="form-control bg-light border-0" value="<?php echo htmlspecialchars($u['name']); ?>" required autocomplete="name">
                         </div>
                         
                           <div class="mb-3">
                             <label for="edit_password_<?php echo $u['id']; ?>" class="form-label small fw-bold">New Password (Leave blank to keep current)</label>
-                          <input type="password" id="edit_password_<?php echo $u['id']; ?>" name="new_password" class="form-control bg-light border-0" placeholder="Enter new password if needed" autocomplete="new-password">
+                            <div class="input-group">
+                                <input type="password" id="edit_password_<?php echo $u['id']; ?>" name="new_password" class="form-control bg-light border-0" placeholder="Enter new password if needed" autocomplete="new-password">
+                                <button class="btn btn-light border-0 bg-light" type="button" onclick="togglePassword('edit_password_<?php echo $u['id']; ?>', this)">
+                                    <i class="fas fa-eye text-muted"></i>
+                                </button>
+                            </div>
                           </div>
                           
                           <div class="mb-3">
                             <label for="edit_email_<?php echo $u['id']; ?>" class="form-label small fw-bold text-muted">Update Email</label>
-                          <input type="email" id="edit_email_<?php echo $u['id']; ?>" name="email" class="form-control bg-light border-0" value="<?php echo htmlspecialchars($u['email']); ?>" required>
+                          <input type="email" id="edit_email_<?php echo $u['id']; ?>" name="email" class="form-control bg-light border-0" value="<?php echo htmlspecialchars($u['email']); ?>" required autocomplete="email">
                           </div>
                     
                     
@@ -225,8 +235,21 @@ $users = $stmt->fetchAll();
     <script>
         document.getElementById('sidebarCollapse')?.addEventListener('click', function() {
             document.getElementById('sidebar').classList.toggle('hidden');
-            document.getElementById('page-content-wrapper').classList.toggle('expanded');
+            document.getElementById('content').classList.toggle('expanded');
         });
+
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
     </script>
 </body>
 </html>

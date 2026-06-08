@@ -96,3 +96,13 @@ $unread_count = count($unread_notifs);
         </div>
     </div>
 </nav>
+
+<script>
+// Force le rechargement de la page si l'utilisateur utilise le bouton "Retour"
+// Cela vide le cache du navigateur (BFcache) et force la vérification de la session PHP
+window.addEventListener('pageshow', function(event) {
+    if (event.persisted) {
+        window.location.reload();
+    }
+});
+</script>

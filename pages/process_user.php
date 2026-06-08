@@ -1,9 +1,9 @@
 <?php
-session_start();
+require_once '../config/session_guard.php';
 require_once '../config/db.php';
 
 // 1. حماية الملف: فقط الآدمين
-if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 1) {
+if ($_SESSION['role_id'] != 1) {
     die("Access Denied!");
 }
 

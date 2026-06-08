@@ -1,9 +1,9 @@
 <?php
-session_start();
+require_once '../config/session_guard.php';
 require_once '../config/db.php';
 
 // Access Control: Only Admins (role_id 1) and Technicians (role_id 2) can access this page
-if (!isset($_SESSION['user_id']) || ($_SESSION['role_id'] != 1 && $_SESSION['role_id'] != 2)) {
+if ($_SESSION['role_id'] != 1 && $_SESSION['role_id'] != 2) {
     header("Location: my_workspace.php"); // Redirect employees to their workspace
     exit();
 }
@@ -70,10 +70,10 @@ try {
 </head>
 <body class="bg-light">
 
-<div class="d-flex" id="wrapper">
+<div id="wrapper">
     <?php include '../includes/sidebar.php'; ?>
 
-    <div class="main-content w-100" id="content">
+    <div class="main-content" id="content">
         <?php include '../includes/navbar.php'; ?>
         <div class="p-4">
             <div class="d-flex justify-content-between align-items-center mb-4">
@@ -163,22 +163,22 @@ try {
                             <tr class="<?php echo $is_low_stock ? 'stock-alert' : ''; ?>">
                                 <td class="ps-4">
                                     <div class="fw-bold text-dark"><?php echo htmlspecialchars($asset['name']); ?></div>
-                                    <div class="small text-muted">SN: <?php echo $asset['serial_number']; ?></div>
+r a page precedent n'a pas fixer                                     <div class="small text-muted">SN: <?php echo htmlspecialchars($asset['serial_number']); ?></div>
                                 </td>
-                                <td><span class="badge bg-light text-primary border"><?php echo $asset['type_name']; ?></span></td>
+                                <td><span class="badge bg-light text-primary border"><?php echo htmlspecialchars($asset['type_name']); ?></span></td>
                                 <td>
                                     <?php 
                                     $status_colors = ['Available'=>'bg-success', 'Deployed'=>'bg-primary', 'In Repair'=>'bg-warning', 'Broken'=>'bg-danger'];
                                     $color = $status_colors[$asset['status']] ?? 'bg-secondary';
                                     ?>
-                                    <span class="status-pill text-white <?php echo $color; ?>"><?php echo $asset['status']; ?></span>
+                                    <span class="status-pill text-white <?php echo $color; ?>"><?php echo htmlspecialchars($asset['status']); ?></span>
                                 </td>
                                 <td>
                                     <span class="fw-bold"><?php echo $asset['quantity']; ?></span>
                                     <?php if($is_low_stock): ?> <i class="fas fa-exclamation-triangle text-danger ms-1" title="Low Stock"></i> <?php endif; ?>
                                 </td>
                                 <td>
-                                    <div class="small fw-semibold"><?php echo $asset['assigned_user'] ?: '<span class="text-muted italic">In Stock</span>'; ?></div>
+                                    <div class="small fw-semibold"><?php echo $asset['assigned_user'] ? htmlspecialchars($asset['assigned_user']) : '<span class="text-muted italic">In Stock</span>'; ?></div>
                                 </td>
                                 <td class="text-end pe-4">
                                     <a href="asset_details.php?id=<?php echo $asset['id']; ?>" class="btn btn-sm btn-outline-info border-0" title="View Details"><i class="fas fa-eye"></i></a>

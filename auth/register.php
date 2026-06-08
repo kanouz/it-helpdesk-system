@@ -1,7 +1,29 @@
+<?php
+// 1. Session + anti-cache total pour bloquer le bouton retour
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Pragma: no-cache");
+header("Expires: Sat, 01 Jan 2000 00:00:00 GMT");
+
+// 2. Redirection inverse : déjà connecté → Dashboard
+if (isset($_SESSION['user_id'])) {
+    $role = $_SESSION['role_id'] ?? 3;
+    if ($role == 1 || $role == 2) {
+        header("Location: ../pages/dashboard.php");
+    } else {
+        header("Location: ../pages/my_workspace.php");
+    }
+    exit(); // OBLIGATOIRE
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create Account - IT Helpdesk</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

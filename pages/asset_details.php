@@ -1,11 +1,6 @@
 <?php
-session_start();
+require_once '../config/session_guard.php';
 require_once '../config/db.php';
-
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
-    exit();
-}
 
 if (!isset($_GET['id'])) {
     header("Location: assets.php");
@@ -54,9 +49,9 @@ try {
     <link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
 <body class="bg-light">
-<div class="d-flex">
+<div id="wrapper">
     <?php include '../includes/sidebar.php'; ?>
-    <div class="main-content w-100" id="content">
+    <div class="main-content" id="content">
         <?php include '../includes/navbar.php'; ?>
         <div class="p-4">
             <div class="mb-4">

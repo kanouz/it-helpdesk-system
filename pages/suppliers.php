@@ -1,9 +1,9 @@
 <?php
-session_start();
+require_once '../config/session_guard.php';
 require_once '../config/db.php';
 
 // التأكد من تسجيل الدخول (Admin & Technician access)
-if (!isset($_SESSION['user_id']) || ($_SESSION['role_id'] != 1 && $_SESSION['role_id'] != 2)) {
+if ($_SESSION['role_id'] != 1 && $_SESSION['role_id'] != 2) {
     header("Location: my_workspace.php");
     exit();
 }
@@ -43,10 +43,10 @@ try {
 </head>
 <body class="bg-light">
 
-<div class="d-flex" id="wrapper">
+<div id="wrapper">
     <?php include '../includes/sidebar.php'; ?>
 
-    <div class="main-content w-100" id="page-content-wrapper">
+    <div class="main-content" id="content">
         <?php include '../includes/navbar.php'; ?>
 
         <div class="p-4">

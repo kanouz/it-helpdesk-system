@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once '../config/session_guard.php';
 require_once '../config/db.php';
 
 $stock_filter = $_GET['stock'] ?? 'all';
@@ -35,10 +35,10 @@ $items = $pdo->query($sql)->fetchAll();
 </head>
 <body class="bg-light">
 
-<div class="d-flex" id="wrapper">
+<div id="wrapper">
     <?php include '../includes/sidebar.php'; ?>
 
-    <div class="main-content w-100">
+    <div class="main-content" id="content">
         <?php include '../includes/navbar.php'; ?>
 
         <div class="p-4">

@@ -1,11 +1,6 @@
 <?php
-session_start();
+require_once '../config/session_guard.php';
 require_once '../config/db.php';
-
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
-    exit();
-}
 
 $user_id = $_SESSION['user_id'];
 $role_id = $_SESSION['role_id'];
@@ -92,10 +87,10 @@ try {
 </head>
 <body class="bg-light">
 
-<div class="d-flex" id="wrapper">
+<div id="wrapper">
     <?php include '../includes/sidebar.php'; ?>
 
-    <div class="main-content w-100" id="content">
+    <div class="main-content" id="content">
         <?php include '../includes/navbar.php'; ?>
 
         <div class="p-4">
@@ -151,7 +146,7 @@ try {
         </td>
         <td>
             <div class="fw-bold text-dark"><?php echo htmlspecialchars($ticket['title']); ?></div>
-            <div class="text-muted small"><i class="fas fa-tag me-1"></i><?php echo $ticket['category']; ?></div>
+            <div class="text-muted small"><i class="fas fa-tag me-1"></i><?php echo htmlspecialchars($ticket['category']); ?></div>
         </td>
         <td><div class="small fw-semibold"><?php echo htmlspecialchars($ticket['creator_name']); ?></div></td>
         <td>

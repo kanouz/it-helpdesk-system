@@ -1,3 +1,24 @@
+<?php
+// 1. Session + anti-cache total pour bloquer le bouton retour
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Pragma: no-cache");
+header("Expires: Sat, 01 Jan 2000 00:00:00 GMT");
+
+// 2. Redirection inverse : déjà connecté → Dashboard
+if (isset($_SESSION['user_id'])) {
+    $role = $_SESSION['role_id'] ?? 3;
+    if ($role == 1 || $role == 2) {
+        header("Location: ../pages/dashboard.php");
+    } else {
+        header("Location: ../pages/my_workspace.php");
+    }
+    exit(); // OBLIGATOIRE
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -56,7 +77,10 @@
             <label class="form-label small fw-bold">Password</label>
             <div class="input-group">
                 <span class="input-group-text bg-light border-0"><i class="fas fa-lock text-muted small"></i></span>
-                <input type="password" name="password" class="form-control border-0 bg-light" placeholder="••••••••" required>
+                <input type="password" id="loginPass" name="password" class="form-control border-0 bg-light" placeholder="••••••••" required>
+                <button class="btn btn-light border-0 bg-light" type="button" onclick="togglePassword('loginPass', this)">
+                    <i class="fas fa-eye text-muted"></i>
+                </button>
             </div>
         </div>
 
@@ -88,5 +112,19 @@
     </div>
 </div>
 
+<script>
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+</script>
 </body>
 </html>

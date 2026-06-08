@@ -1,8 +1,8 @@
 <?php
-session_start();
+require_once '../config/session_guard.php';
 require_once '../config/db.php';
 
-if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] == 3) {
+if ($_SESSION['role_id'] == 3) {
     header("Location: dashboard.php");
     exit();
 }
@@ -33,9 +33,9 @@ try {
     <link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
 <body class="bg-light">
-<div class="d-flex">
+<div id="wrapper">
     <?php include '../includes/sidebar.php'; ?>
-    <div class="main-content w-100" id="content">
+    <div class="main-content" id="content">
         <?php include '../includes/navbar.php'; ?>
         <div class="p-4">
             <div class="mb-4">

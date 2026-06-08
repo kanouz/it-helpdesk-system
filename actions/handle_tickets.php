@@ -77,7 +77,7 @@ if (isset($_POST['submit_resolve_with_note'])) {
     try {
         $pdo->beginTransaction();
 
-        $stmt = $pdo->prepare("UPDATE tickets SET status = 'resolved', resolution_notes = ?, resolved_by = ?, resolved_at = NOW() WHERE id = ?");
+        $stmt = $pdo->prepare("UPDATE tickets SET status = 'awaiting_feedback', resolution_notes = ?, resolved_by = ?, resolved_at = NOW() WHERE id = ?");
         $stmt->execute([$resolution_note, $resolved_by, $ticket_id]);
 
         // يمكنك هنا إضافة منطق لإرسال إشعار لصاحب التذكرة بأن تذكرته قد تم حلها

@@ -1,0 +1,537 @@
+/* ═══════════════════════════════════════════════════════════════════
+   IT Helpdesk — Print / PDF Export Stylesheet
+   File:  assets/css/print.css
+   Usage: <link rel="stylesheet" href="../assets/css/print.css" media="print">
+   
+   Strategy:
+   - Linked with media="print" so it ONLY loads during print/PDF export.
+   - Overrides both dashboard.css and dashboardd.css layout rules.
+   - Targets Bootstrap 5 grid, Chart.js canvases, and all interactive UI.
+   ═══════════════════════════════════════════════════════════════════ */
+
+@media print {
+
+  /* ── 0. Force Color Fidelity ──────────────────────────────────
+     Must be declared first — browsers strip backgrounds/colors
+     by default unless told otherwise. Applies to ALL elements. */
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+  }
+
+  /* ── 1. Page Setup ────────────────────────────────────────────
+     A4 = 210mm × 297mm. Margins give printable area ≈ 180mm wide. */
+  @page {
+    size: A4 portrait;
+    margin: 12mm 14mm 14mm 14mm;
+  }
+
+  /* ── 2. Base Reset ─────────────────────────────────────────────
+     Undo all screen-specific layout so the browser treats the
+     page as a single flat document. */
+  html,
+  body {
+    width:      100% !important;
+    height:     auto !important;
+    margin:     0    !important;
+    padding:    0    !important;
+    background: #fff !important;
+    color:      #1e293b !important;
+    font-size:  9pt  !important;
+    font-family: 'Figtree', 'Segoe UI', Arial, sans-serif !important;
+    overflow:   visible !important;
+  }
+
+  /* ── 3. Hide ALL Interactive / Structural UI ──────────────────
+     Sidebar, navbar, FAB, buttons, dropdowns, collapse toggles,
+     the live-badge animation, and any d-print-none utility class. */
+  #sidebar,
+  #sidebarCollapse,
+  .navbar,
+  nav.navbar,
+  .fab-wrapper,
+  .fab-button,
+  .fab-menu,
+  .fab-item,
+  .btn,
+  .btn-white,
+  .dropdown,
+  .dropdown-menu,
+  .dropdown-toggle,
+  .collapse,
+  .page-header-right .role-badge,
+  .page-header-right .date-chip,
+  .live-pill,
+  .view-all-link,
+  .activity-card-actions,
+  .chart-meta-badge,
+  .d-print-none,
+  [data-bs-toggle],
+  [data-bs-target] {
+    display:    none !important;
+    visibility: hidden !important;
+    width:      0 !important;
+    height:     0 !important;
+    overflow:   hidden !important;
+    margin:     0 !important;
+    padding:    0 !important;
+  }
+
+  /* ── 4. Layout — Kill Flexbox Sidebar Shell ───────────────────
+     The outer .d-flex wraps sidebar + main-content.
+     We convert it to block so main-content fills the whole width. */
+  .d-flex {
+    display: block !important;
+  }
+
+  /* ── 5. Main Content — Full Width Reset ───────────────────────
+     Remove the margin-left that offsets it from the sidebar.
+     Remove transition, position, and any transform artifacts. */
+  .main-content,
+  .main-content.expanded,
+  #content {
+    display:    block    !important;
+    width:      100%     !important;
+    max-width:  100%     !important;
+    margin:     0        !important;
+    padding:    0        !important;
+    left:       0        !important;
+    position:   relative !important;
+    transform:  none     !important;
+    transition: none     !important;
+    background: #fff     !important;
+    min-height: unset    !important;
+    overflow:   visible  !important;
+  }
+
+  /* ── 6. Page Body ─────────────────────────────────────────────
+     Remove screen padding; the @page margin handles whitespace. */
+  .page-body {
+    padding:   0   !important;
+    max-width: 100% !important;
+    width:     100% !important;
+  }
+
+  /* ── 7. Print Report Header ───────────────────────────────────
+     The PHP outputs a <h1 class="d-none d-print-block"> with the
+     report title. Show it, hide the greeting emoji version. */
+  .page-greeting {
+    display: none !important;
+  }
+
+  .d-none.d-print-block,
+  .d-print-block {
+    display: block !important;
+  }
+
+  .page-header {
+    display:       flex         !important;
+    flex-direction: row         !important;
+    align-items:   center      !important;
+    justify-content: space-between !important;
+    margin-bottom: 6mm          !important;
+    padding-bottom: 4mm         !important;
+    border-bottom: 1.5px solid #e2e8f0 !important;
+    break-inside:  avoid        !important;
+    width:         100%         !important;
+  }
+
+  .page-header-left h1 {
+    font-size:   14pt !important;
+    font-weight: 800  !important;
+    color:       #0f172a !important;
+    margin:      0    !important;
+  }
+
+  .page-subtitle {
+    font-size: 8pt      !important;
+    color:     #64748b  !important;
+    margin:    2px 0 0  !important;
+  }
+
+  /* Keep role badge visible on print as text identifier */
+  .page-header-right .role-badge {
+    display:   inline-flex !important;
+    visibility: visible    !important;
+    width:     auto        !important;
+    height:    auto        !important;
+    font-size: 7pt         !important;
+    padding:   3px 8px     !important;
+  }
+
+  /* ── 8. Section Labels ────────────────────────────────────────
+     Keep the uppercase divider labels readable; hide the ::after
+     decorative line to save ink. */
+  .section-label {
+    display:       block     !important;
+    font-size:     7pt       !important;
+    font-weight:   700       !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em   !important;
+    color:         #94a3b8   !important;
+    margin:        5mm 0 3mm !important;
+    padding:       0         !important;
+    break-after:   avoid     !important;
+  }
+
+  .section-label::after {
+    display: none !important;
+  }
+
+  /* ── 9. KPI Cards Grid ────────────────────────────────────────
+     3 columns on A4 portrait (≈ 180mm ÷ 3 = 60mm per card).
+     Remove hover transforms and shadows. Add left-border accent. */
+  .kpi-grid {
+    display:               grid               !important;
+    grid-template-columns: repeat(3, 1fr)     !important;
+    gap:                   4mm                !important;
+    margin-bottom:         6mm                !important;
+    width:                 100%               !important;
+  }
+
+  .kpi-card {
+    display:       flex        !important;
+    flex-direction: column     !important;
+    background:    #fff        !important;
+    border-radius: 6px         !important;
+    padding:       8px 10px    !important;
+    box-shadow:    none        !important;
+    border:        1px solid #e2e8f0 !important;
+    transform:     none        !important;
+    animation:     none        !important;
+    transition:    none        !important;
+    break-inside:  avoid       !important;
+    cursor:        default      !important;
+    text-decoration: none      !important;
+    color:         inherit     !important;
+  }
+
+  /* Accent top border per colour variant (replaces ::before pseudo) */
+  .kpi-card::before {
+    opacity:  1                  !important;
+    height:   3px                !important;
+    position: absolute           !important;
+    top:      0; left: 0; right: 0;
+    border-radius: 6px 6px 0 0  !important;
+  }
+
+  /* Force background blob hidden */
+  .kpi-card::after {
+    display: none !important;
+  }
+
+  /* KPI colour variants — light bg + left accent border */
+  .kpi-blue   { background-color: #eff6ff !important; border-left: 4px solid #3b82f6 !important; }
+  .kpi-red    { background-color: #fef2f2 !important; border-left: 4px solid #ef4444 !important; }
+  .kpi-amber  { background-color: #fef3c7 !important; border-left: 4px solid #f59e0b !important; }
+  .kpi-green  { background-color: #ecfdf5 !important; border-left: 4px solid #10b981 !important; }
+  .kpi-sky    { background-color: #f0f9ff !important; border-left: 4px solid #0ea5e9 !important; }
+  .kpi-violet { background-color: #f5f3ff !important; border-left: 4px solid #7c3aed !important; }
+  .kpi-teal   { background-color: #f0fdfa !important; border-left: 4px solid #14b8a6 !important; }
+  .kpi-slate  { background-color: #f8fafc !important; border-left: 4px solid #64748b !important; }
+  .kpi-rose   { background-color: #fff1f2 !important; border-left: 4px solid #f43f5e !important; }
+
+  .kpi-top {
+    display:         flex             !important;
+    align-items:     center           !important;
+    justify-content: space-between    !important;
+    margin-bottom:   4px              !important;
+  }
+
+  .kpi-icon-wrap {
+    width:      28px    !important;
+    height:     28px    !important;
+    font-size:  0.75rem !important;
+    transform:  none    !important;
+    flex-shrink: 0      !important;
+  }
+
+  .kpi-trend {
+    font-size: 6pt   !important;
+    padding:   1px 5px !important;
+  }
+
+  .kpi-value {
+    font-size:   14pt !important;
+    font-weight: 800  !important;
+    line-height: 1.1  !important;
+    margin-bottom: 2px !important;
+  }
+
+  .kpi-value.money {
+    font-size: 10pt !important;
+  }
+
+  .kpi-label {
+    font-size:   6.5pt !important;
+    font-weight: 600   !important;
+  }
+
+  /* ── 10. Charts Section ───────────────────────────────────────
+     Stack all charts to full width so they're readable on A4.
+     Each chart card gets its own page-segment and a fixed height
+     that works well at ~170mm wide. */
+  .charts-section {
+    display:    block     !important;
+    width:      100%      !important;
+    margin:     0 0 6mm 0 !important;
+  }
+
+  /* Override Bootstrap row/col so charts stack */
+  .charts-section .row {
+    display: block !important;
+    width:   100%  !important;
+    margin:  0     !important;
+  }
+
+  .charts-section [class*="col-"] {
+    display:      block  !important;
+    width:        100%   !important;
+    max-width:    100%   !important;
+    flex:         none   !important;
+    padding:      0      !important;
+    margin-bottom: 5mm   !important;
+    break-inside: avoid  !important;
+  }
+
+  .chart-card {
+    background:    #fff              !important;
+    border:        1px solid #e2e8f0 !important;
+    border-radius: 6px               !important;
+    box-shadow:    none              !important;
+    padding:       10px 12px         !important;
+    animation:     none              !important;
+    break-inside:  avoid             !important;
+    width:         100%              !important;
+    height:        auto              !important;
+    page-break-inside: avoid         !important;
+  }
+
+  .chart-header {
+    margin-bottom: 6px !important;
+  }
+
+  .chart-title {
+    font-size:   9pt  !important;
+    font-weight: 700  !important;
+    color:       #1e293b !important;
+  }
+
+  .chart-subtitle {
+    font-size: 7pt    !important;
+    color:     #94a3b8 !important;
+  }
+
+  /* ── 11. Canvas / Chart.js Sizing ────────────────────────────
+     chart-canvas-wrap sets the bounding box.
+     The canvas itself must fill it completely.
+     Print DPI ≈ 96dpi; 170mm ≈ 643px — Chart.js will re-render
+     at correct scale because we call beforeprint resize (see JS). */
+  .chart-canvas-wrap {
+    position:   relative !important;
+    width:      100%     !important;
+    min-height: 180px    !important;
+    max-height: 220px    !important;
+    height:     200px    !important;
+  }
+
+  .chart-canvas-wrap canvas {
+    width:      100%  !important;
+    max-width:  100%  !important;
+    height:     200px !important;
+    display:    block !important;
+  }
+
+  /* ── 12. Chart Summary Bar ────────────────────────────────────
+     Keep the stat footer rows beneath each chart. */
+  .chart-summary-bar {
+    display:     flex  !important;
+    gap:         8mm   !important;
+    padding-top: 4px   !important;
+    margin-top:  4px   !important;
+    border-top:  1px solid #e2e8f0 !important;
+    flex-wrap:   wrap  !important;
+  }
+
+  .csb-value {
+    font-size: 9pt  !important;
+    font-weight: 800 !important;
+  }
+
+  .csb-label {
+    font-size: 6.5pt !important;
+  }
+
+  /* ── 13. Activity Log / Table ─────────────────────────────────
+     Force a clean page break before the table so it doesn't
+     start mid-page after charts. Full-width, no hover colors. */
+  .activity-section,
+  .activity-card {
+    break-before:  page             !important;
+    page-break-before: always       !important;
+    width:         100%             !important;
+    border:        1px solid #e2e8f0 !important;
+    border-radius: 6px              !important;
+    box-shadow:    none             !important;
+    animation:     none             !important;
+    overflow:      visible          !important;
+  }
+
+  .activity-card-header {
+    padding:       8px 12px          !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+
+  .activity-card-title {
+    font-size: 9pt !important;
+    font-weight: 700 !important;
+  }
+
+  /* Table */
+  .activity-table {
+    width:           100%     !important;
+    border-collapse: collapse !important;
+    font-size:       8pt      !important;
+  }
+
+  .activity-table thead th {
+    background:     #f8fafc         !important;
+    color:          #64748b         !important;
+    font-size:      6.5pt           !important;
+    padding:        5px 10px        !important;
+    border-bottom:  1px solid #e2e8f0 !important;
+    white-space:    nowrap          !important;
+    font-weight:    700             !important;
+    letter-spacing: 0.06em          !important;
+    text-transform: uppercase       !important;
+  }
+
+  .activity-table tbody tr {
+    border-bottom: 1px solid #f1f5f9 !important;
+    break-inside:  avoid             !important;
+  }
+
+  .activity-table tbody tr:hover {
+    background: transparent !important;
+  }
+
+  .activity-table tbody td {
+    padding:        5px 10px !important;
+    vertical-align: middle   !important;
+    color:          #334155  !important;
+    font-size:      8pt      !important;
+    border:         none     !important;
+  }
+
+  /* Ticket ID chip */
+  .ticket-id {
+    font-size:   7.5pt          !important;
+    padding:     2px 6px        !important;
+    border-radius: 4px          !important;
+    background:  #eff6ff        !important;
+    color:       #3b82f6        !important;
+    border:      1px solid #bfdbfe !important;
+    font-weight: 600            !important;
+  }
+
+  .ticket-title {
+    font-size:     8pt  !important;
+    max-width:     none !important;
+    white-space:   normal !important;
+    overflow:      visible !important;
+    text-overflow: clip   !important;
+  }
+
+  .ticket-category-tag {
+    font-size: 6.5pt !important;
+  }
+
+  .ticket-date {
+    font-size: 7.5pt !important;
+  }
+
+  /* Status & Priority Pills */
+  .pill {
+    font-size:    6.5pt !important;
+    padding:      2px 7px !important;
+    border-radius: 999px  !important;
+    border-width: 1px     !important;
+  }
+
+  .pill-dot {
+    width:  4px !important;
+    height: 4px !important;
+  }
+
+  /* Pill colour variants — force bg so they print */
+  .pill-open     { background: #eff6ff !important; color: #3b82f6 !important; border-color: #bfdbfe !important; }
+  .pill-resolved { background: #ecfdf5 !important; color: #10b981 !important; border-color: #a7f3d0 !important; }
+  .pill-pending  { background: #fef3c7 !important; color: #f59e0b !important; border-color: #fde68a !important; }
+  .pill-closed   { background: #f1f5f9 !important; color: #64748b !important; border-color: #e2e8f0 !important; }
+  .pill-urgent   { background: #fef2f2 !important; color: #ef4444 !important; border-color: #fecaca !important; }
+  .pill-high     { background: #fef3c7 !important; color: #f59e0b !important; border-color: #fde68a !important; }
+  .pill-normal   { background: #f1f5f9 !important; color: #64748b !important; border-color: #e2e8f0 !important; }
+
+  /* ── 14. Empty State ─────────────────────────────────────────
+     Show simplified version — no big icon ring. */
+  .empty-state {
+    padding:    12px !important;
+    text-align: center !important;
+  }
+
+  .empty-icon-ring {
+    display: none !important;
+  }
+
+  .empty-state-title {
+    font-size: 9pt !important;
+  }
+
+  .empty-state-sub {
+    font-size: 8pt !important;
+  }
+
+  /* ── 15. Print Footer (auto-injected by @page or browser) ────
+     Browsers print the URL + page number by default.
+     We can't hide those (they're OS-level), but we CAN add a
+     custom footer line above the browser one using a fixed
+     element that only prints. */
+  .print-footer {
+    display:    block    !important;
+    position:   fixed    !important;
+    bottom:     0        !important;
+    left:       0        !important;
+    width:      100%     !important;
+    text-align: center   !important;
+    font-size:  7pt      !important;
+    color:      #94a3b8  !important;
+    padding:    4px 0    !important;
+    border-top: 1px solid #e2e8f0 !important;
+  }
+
+  /* ── 16. Bootstrap Grid overrides ────────────────────────────
+     Ensure no Bootstrap col/row adds spurious widths or padding. */
+  .row {
+    margin: 0 !important;
+  }
+
+  [class*="col-"] {
+    padding: 0 !important;
+  }
+
+  /* ── 17. Animations off ──────────────────────────────────────
+     Kill all transitions and keyframe animations globally for
+     a clean, static PDF output. */
+  * {
+    animation:  none !important;
+    transition: none !important;
+  }
+
+  /* Specifically silence the live-dot blink */
+  .live-dot {
+    animation: none !important;
+  }
+
+} /* end @media print */

@@ -7,13 +7,8 @@
  * Styles: ../assets/css/dashboard.css  (separate, clean stylesheet)
  */
 
-session_start();
+require_once '../config/session_guard.php';
 require_once '../config/db.php';
-
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
-    exit();
-}
 
 $user_id   = $_SESSION['user_id'];
 $user_name = $_SESSION['user_name'];
@@ -126,7 +121,7 @@ try {
     if ($role_id == 1) {
         $open_tickets          = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE status = 'open'")->fetchColumn();
         $urgent_tickets        = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE priority = 'urgent' AND status != 'closed'")->fetchColumn();
-        $resolved_tickets      = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE status = 'resolved'")->fetchColumn();
+        $resolved_tickets      = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE status IN ('resolved', 'awaiting_feedback')")->fetchColumn();
         $correction_requests   = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE category = 'Data Correction' AND status != 'closed'")->fetchColumn();
         $total_inventory_value = (float) ($pdo->query("SELECT COALESCE(SUM(purchase_cost), 0) FROM assets")->fetchColumn());
         
@@ -172,6 +167,11 @@ try {
         $stmt3 = $pdo->prepare("SELECT * FROM tickets WHERE created_by = ? ORDER BY created_at DESC LIMIT 5");
         $stmt3->execute([$user_id]);
         $recent_tickets = $stmt3->fetchAll();
+
+        // Count assets assigned to this specific employee
+        $stmt4 = $pdo->prepare("SELECT COUNT(*) FROM assets WHERE assigned_to = ?");
+        $stmt4->execute([$user_id]);
+        $total_assets = (int) $stmt4->fetchColumn();
     }
 
 } catch (PDOException $e) {
@@ -201,13 +201,12 @@ $first_name    = htmlspecialchars(explode(' ', trim($user_name))[0]);
     <!-- Separate dashboard stylesheet — clean code architecture -->
     <link rel="stylesheet" href="../assets/css/dashboardd.css">
     <link rel="stylesheet" href="../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../assets/css/print.css" media="print">
 </head>
 <body>
 
-<div class="d-flex">
-    <div class="d-print-none">
+    <div id="wrapper">
         <?php include '../includes/sidebar.php'; ?>
-    </div>
 
     <div class="main-content" id="content">
         <div class="d-print-none">
@@ -219,20 +218,30 @@ $first_name    = htmlspecialchars(explode(' ', trim($user_name))[0]);
             <!-- ══ PAGE HEADER ════════════════════════════════ -->
             <div class="page-header">
                 <div class="page-header-left">
-                    <h1 class="page-greeting d-print-none">
-                        Good <?php echo $greeting_word; ?>, <?php echo $first_name; ?> 👋
+                    <!-- Screen greeting (hidden on print) -->
+                    <?php if ($role_id == 3): ?>
+                        <h1 class="page-greeting d-print-none">
+                            Good <?php echo $greeting_word; ?>, <?php echo $first_name; ?> 👋
+                        </h1>
+                    <?php else: ?>
+                        <h1 class="page-greeting d-print-none fw-bold">IT Operations Dashboard</h1>
+                    <?php endif; ?>
+                    <!-- Print-only title (hidden on screen) -->
+                    <h1 class="d-none d-print-block fw-bold" style="font-size:1.25rem;color:#0f172a;margin:0;">
+                        IT Operations Report
+                        <small style="font-size:0.75rem;font-weight:500;color:#64748b;display:block;">
+                            Generated on <?php echo date('l, F j, Y \a\t H:i'); ?> by <?php echo htmlspecialchars($user_name); ?>
+                        </small>
                     </h1>
-                    <h1 class="d-none d-print-block fw-bold">IT Operations Report</h1>
                     <p class="page-subtitle">
                         Here's your IT operations overview for <?php echo date('l, F j, Y'); ?>.
                     </p>
                 </div>
                 <div class="page-header-right d-print-none">
-                    <?php if ($role_id == 1): ?>
-                        <button onclick="window.print()" class="btn btn-white shadow-sm border rounded-pill px-3 me-2">
-                            <i class="fas fa-file-pdf text-danger me-2"></i>Export PDF
-                        </button>
-                    <?php endif; ?>
+                    <button data-action="export-pdf"
+                            class="btn btn-white shadow-sm border rounded-pill px-3 me-2 d-print-none">
+                        <i class="fas fa-file-pdf text-danger me-2"></i>Export PDF
+                    </button>
                     <span class="role-badge <?php echo $rm['class']; ?>">
                         <i class="fas <?php echo $rm['icon']; ?>"></i>
                         <?php echo $rm['label']; ?>
@@ -263,7 +272,17 @@ $first_name    = htmlspecialchars(explode(' ', trim($user_name))[0]);
                         <span class="kpi-trend kpi-trend-up">↑ Good</span>
                     </div>
                     <div class="kpi-value"><?php echo number_format($urgent_tickets); ?></div>
-                    <div class="kpi-label">My Resolved Tickets</div>
+                    <div class="kpi-label">Resolved (Waiting Approval)</div>
+                </a>
+
+                <!-- My Equipment Card — Personal inventory for the employee -->
+                <a href="my_workspace.php" class="kpi-card kpi-violet">
+                    <div class="kpi-top">
+                        <div class="kpi-icon-wrap"><i class="fas fa-laptop"></i></div>
+                        <span class="kpi-trend kpi-trend-neu">Assigned</span>
+                    </div>
+                    <div class="kpi-value"><?php echo number_format($total_assets); ?></div>
+                    <div class="kpi-label">My Equipment</div>
                 </a>
                 <?php else: ?>
                 <a href="tickets.php?priority=urgent" class="kpi-card kpi-red">
@@ -638,6 +657,7 @@ $first_name    = htmlspecialchars(explode(' ', trim($user_name))[0]);
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="../assets/js/print-helper.js"></script> 
 <script>
 /* ── Sidebar toggle ──────────────────────────────────────────── */
 document.getElementById('sidebarCollapse')?.addEventListener('click', function () {
@@ -931,5 +951,12 @@ const TOOLTIP = {
 
 <?php endif; ?>
 </script>
+
+<!-- Print-only footer — hidden on screen -->
+<div class="print-footer d-none" style="display:none;">
+    IT Helpdesk &amp; Asset Management System &nbsp;·&nbsp;
+    Confidential &nbsp;·&nbsp; <?php echo date('Y'); ?>
+</div>
+
 </body>
 </html>

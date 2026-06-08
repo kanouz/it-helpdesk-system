@@ -1,12 +1,6 @@
 <?php
-session_start();
+require_once '../config/session_guard.php';
 require_once '../config/db.php';
-
-// 1. التأكد من تسجيل الدخول
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
-    exit();
-}
 
 // 2. جلب ID التذكرة من الرابط
 if (!isset($_GET['id'])) {
@@ -77,10 +71,10 @@ try {
 </head>
 <body class="bg-light">
 
-<div class="d-flex">
+<div id="wrapper">
     <?php include '../includes/sidebar.php'; ?>
 
-    <div class="main-content w-100" id="content">
+    <div class="main-content" id="content">
         <?php include '../includes/navbar.php'; ?>
 
         <div class="p-4">
@@ -115,7 +109,7 @@ try {
                     </div>
 
                     <!-- NEW: Creator Review Section (Only for the person who created the ticket) -->
-                    <?php if ($ticket['status'] == 'resolved' && $ticket['created_by'] == $user_id): ?>
+                    <?php if ($ticket['status'] == 'awaiting_feedback' && $ticket['created_by'] == $user_id): ?>
                     <div class="card border-0 shadow-sm rounded-4 border-top border-5 border-success mb-4">
                         <div class="card-body p-4 text-center">
                             <div class="mb-3">
@@ -143,7 +137,8 @@ try {
                                 </div>
                                 
                                 <div class="mb-3">
-                                    <textarea name="closure_notes" class="form-control bg-light border-0" rows="3" placeholder="Additional feedback (optional)..."></textarea>
+                                    <label for="closure_notes" class="form-label small fw-bold">Resolution Feedback</label>
+                                    <textarea id="closure_notes" name="closure_notes" class="form-control bg-light border-0" rows="3" placeholder="Additional feedback (optional)..."></textarea>
                                 </div>
                                 
                                 <div class="d-flex gap-2">
@@ -192,7 +187,7 @@ try {
                                 
                                 <div class="row g-2 mb-2">
                                     <div class="col-md-6">
-                                      <label class="small fw-bold mb-1">Related Supplier (Optional)</label>
+                                      <label for="supplierSelect" class="small fw-bold mb-1">Related Supplier (Optional)</label>
                                       <select name="supplier_id" id="supplierSelect" class="form-select form-select-sm border-0 bg-light" onchange="toggleManualSupplier(this.value)">
                                           <option value="">-- No Supplier --</option>
                                           
@@ -204,13 +199,14 @@ try {
                                       </select>
                                     </div>
                                     <div class="col-md-6" id="manualSupplierDiv" style="display: none;">
-                                        <label class="small fw-bold mb-1">Supplier Name</label>
-                                        <input type="text" name="manual_supplier" class="form-control form-control-sm border-0 bg-light" placeholder="Enter name...">
+                                        <label for="manual_supplier" class="small fw-bold mb-1">Supplier Name</label>
+                                        <input type="text" id="manual_supplier" name="manual_supplier" class="form-control form-control-sm border-0 bg-light" placeholder="Enter name...">
                                     </div>
                                 </div>
 
                                 <div class="input-group">
-                                    <textarea name="message" class="form-control border-0 shadow-sm" rows="2" placeholder="Describe progress or manual supplier details..." required></textarea>
+                                    <label for="comment_message" class="visually-hidden">Progress Message</label>
+                                    <textarea id="comment_message" name="message" class="form-control border-0 shadow-sm" rows="2" placeholder="Describe progress or manual supplier details..." required></textarea>
                                     <button type="submit" name="add_comment" class="btn btn-primary px-3">
                                         <i class="fas fa-paper-plane"></i>
                                     </button>
@@ -257,14 +253,14 @@ try {
                                         <td class="p-3 text-muted">Current Status</td>
                                         <td class="p-3 text-end">
                                             <?php 
-                                            $status_colors = ['open' => 'primary', 'pending' => 'warning text-dark', 'resolved' => 'success', 'closed' => 'secondary'];
+                                            $status_colors = ['open' => 'primary', 'pending' => 'warning text-dark', 'awaiting_feedback' => 'success', 'resolved' => 'success', 'closed' => 'secondary'];
                                             ?>
                                             <span class="badge bg-<?php echo $status_colors[$ticket['status']]; ?> rounded-pill px-3">
                                                 <?php 
-                                                if ($ticket['status'] == 'resolved' && $ticket['created_by'] == $user_id) {
+                                                if ($ticket['status'] == 'awaiting_feedback' && $ticket['created_by'] == $user_id) {
                                                     echo "Waiting Approval";
                                                 } else {
-                                                    echo ucfirst($ticket['status']);
+                                                    echo ucfirst(str_replace('_', ' ', $ticket['status']));
                                                 }
                                                 ?>
                                             </span>
@@ -312,7 +308,7 @@ try {
                             </button>
                             <?php endif; ?>
                             
-                            <?php if ($ticket['status'] !== 'resolved'): ?>
+                            <?php if ($ticket['status'] !== 'awaiting_feedback' && $ticket['status'] !== 'closed'): ?>
                                 <a href="../actions/handle_tickets.php?action=update_status&id=<?php echo $ticket['id']; ?>&status=resolved" 
                                    class="btn btn-success btn-sm fw-bold shadow-sm"
                                    onclick="return confirm('Are you sure you want to mark this ticket as resolved?')">
@@ -348,7 +344,7 @@ try {
                                 </button>
                                 <?php endif; ?>
 
-                            <?php elseif ($ticket['status'] == 'resolved'): ?>
+                            <?php elseif ($ticket['status'] == 'awaiting_feedback'): ?>
                                 <div class="text-center py-2 mb-2 bg-success bg-opacity-25 rounded border border-success">
                                     <i class="fas fa-check-circle text-success"></i> 
                                     <span class="small text-success fw-bold ms-1"><?php echo ($ticket['created_by'] == $user_id) ? 'Awaiting your review' : 'Waiting for User Approval'; ?></span>
@@ -441,14 +437,14 @@ function toggleManualSupplier(val) {
                 <input type="hidden" name="back_url" value="../pages/view_ticket.php?id=<?php echo $ticket['id']; ?>">
 
                 <div class="mb-3">
-                    <label class="form-label small fw-bold">Ticket Title</label>
-                    <input type="text" name="title" class="form-control" value="<?php echo htmlspecialchars($ticket['title']); ?>" required>
+                    <label for="edit_title" class="form-label small fw-bold">Ticket Title</label>
+                    <input type="text" id="edit_title" name="title" class="form-control" value="<?php echo htmlspecialchars($ticket['title']); ?>" required>
                 </div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label class="form-label small fw-bold">Category</label>
-                        <select name="category" class="form-select">
+                        <label for="edit_category" class="form-label small fw-bold">Category</label>
+                        <select id="edit_category" name="category" class="form-select">
                             <option value="Hardware" <?php echo ($ticket['category'] == 'Hardware') ? 'selected' : ''; ?>>Hardware</option>
                             <option value="Software" <?php echo ($ticket['category'] == 'Software') ? 'selected' : ''; ?>>Software</option>
                             <option value="Network" <?php echo ($ticket['category'] == 'Network') ? 'selected' : ''; ?>>Network</option>
@@ -457,8 +453,8 @@ function toggleManualSupplier(val) {
                         </select>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label small fw-bold">Priority</label>
-                        <select name="priority" class="form-select">
+                        <label for="edit_priority" class="form-label small fw-bold">Priority</label>
+                        <select id="edit_priority" name="priority" class="form-select">
                             <option value="low" <?php echo ($ticket['priority'] == 'low') ? 'selected' : ''; ?>>Low</option>
                             <option value="medium" <?php echo ($ticket['priority'] == 'medium') ? 'selected' : ''; ?>>Medium</option>
                             <option value="high" <?php echo ($ticket['priority'] == 'high') ? 'selected' : ''; ?>>High</option>

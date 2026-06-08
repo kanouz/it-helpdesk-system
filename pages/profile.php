@@ -1,11 +1,6 @@
 <?php
-session_start();
+require_once '../config/session_guard.php';
 require_once '../config/db.php';
-
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../auth/login.php");
-    exit();
-}
 
 $user_id = $_SESSION['user_id'];
 $stmt = $pdo->prepare("SELECT email, phone, is_active, created_at, profile_image FROM users WHERE id = ?");
@@ -55,10 +50,10 @@ $profilePic = !empty($userData['profile_image']) && file_exists("../assets/uploa
 </head>
 <body class="bg-light">
 
-<div class="d-flex">
+<div id="wrapper">
     <?php include '../includes/sidebar.php'; ?>
 
-    <div class="main-content w-100" id="content">
+    <div class="main-content" id="content">
         <?php include '../includes/navbar.php'; ?>
 
         <div class="p-4">
@@ -114,15 +109,15 @@ $profilePic = !empty($userData['profile_image']) && file_exists("../assets/uploa
                                             </div>
                                             <div class="col-md-6">
                                                 <label for="full_name" class="form-label small fw-bold">Full Name</label>
-                                                <input type="text" id="full_name" name="name" class="form-control bg-light border-0 py-2" value="<?php echo htmlspecialchars($_SESSION['user_name']); ?>">
+                                                <input type="text" id="full_name" name="name" class="form-control bg-light border-0 py-2" value="<?php echo htmlspecialchars($_SESSION['user_name']); ?>" autocomplete="name">
                                             </div>
                                             <div class="col-md-6">
                                                 <label for="email_address" class="form-label small fw-bold">Email Address</label>
-                                                <input type="email" id="email_address" name="email" class="form-control bg-light border-0 py-2" value="<?php echo htmlspecialchars($userData['email'] ?? ''); ?>">
+                                                <input type="email" id="email_address" name="email" class="form-control bg-light border-0 py-2" value="<?php echo htmlspecialchars($userData['email'] ?? ''); ?>" autocomplete="email">
                                             </div>
                                             <div class="col-md-6">
                                                 <label for="phone_number" class="form-label small fw-bold">Phone Number</label>
-                                                <input type="text" id="phone_number" name="phone" class="form-control bg-light border-0 py-2" value="<?php echo htmlspecialchars($userData['phone'] ?? ''); ?>">
+                                                <input type="text" id="phone_number" name="phone" class="form-control bg-light border-0 py-2" value="<?php echo htmlspecialchars($userData['phone'] ?? ''); ?>" autocomplete="tel">
                                             </div>
                                             <div class="col-md-12 mt-4 text-end">
                                                 <button type="submit" class="btn btn-primary px-5 shadow-sm">Save Changes</button>
@@ -136,16 +131,31 @@ $profilePic = !empty($userData['profile_image']) && file_exists("../assets/uploa
                                         <div class="row g-3">
                                             <div class="col-md-12">
                                                 <label for="current_password" class="form-label small fw-bold">Current Password</label>
-                                                <input type="password" id="current_password" name="current_password" class="form-control bg-light border-0 py-2" placeholder="Required to make changes" required>
+                                                <div class="input-group">
+                                                    <input type="password" id="current_password" name="current_password" class="form-control bg-light border-0 py-2" placeholder="Required to make changes" required autocomplete="current-password">
+                                                    <button class="btn btn-light border-0 bg-light" type="button" onclick="togglePassword('current_password', this)">
+                                                        <i class="fas fa-eye text-muted"></i>
+                                                    </button>
+                                                </div>
                                             </div>
                                             <hr class="my-3">
                                             <div class="col-md-6">
                                                 <label for="new_password" class="form-label small fw-bold">New Password</label>
-                                                <input type="password" id="new_password" name="new_password" class="form-control bg-light border-0 py-2" placeholder="Minimum 8 characters" required>
+                                                <div class="input-group">
+                                                    <input type="password" id="new_password" name="new_password" class="form-control bg-light border-0 py-2" placeholder="Minimum 8 characters" required autocomplete="new-password">
+                                                    <button class="btn btn-light border-0 bg-light" type="button" onclick="togglePassword('new_password', this)">
+                                                        <i class="fas fa-eye text-muted"></i>
+                                                    </button>
+                                                </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <label for="confirm_password" class="form-label small fw-bold">Confirm New Password</label>
-                                                <input type="password" id="confirm_password" name="confirm_password" class="form-control bg-light border-0 py-2" placeholder="Repeat new password" required>
+                                                <div class="input-group">
+                                                    <input type="password" id="confirm_password" name="confirm_password" class="form-control bg-light border-0 py-2" placeholder="Repeat new password" required autocomplete="new-password">
+                                                    <button class="btn btn-light border-0 bg-light" type="button" onclick="togglePassword('confirm_password', this)">
+                                                        <i class="fas fa-eye text-muted"></i>
+                                                    </button>
+                                                </div>
                                             </div>
                                             <div class="col-md-12 mt-4 text-end">
                                                 <button type="submit" class="btn btn-danger px-5 shadow-sm">Update Password</button>
@@ -167,6 +177,19 @@ $profilePic = !empty($userData['profile_image']) && file_exists("../assets/uploa
         document.getElementById('sidebar').classList.toggle('hidden');
         document.getElementById('content').classList.toggle('expanded');
     });
+
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
 </script>
 </body>
 </html>

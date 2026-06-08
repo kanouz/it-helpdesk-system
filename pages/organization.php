@@ -1,9 +1,9 @@
 <?php
-session_start();
+require_once '../config/session_guard.php';
 require_once '../config/db.php';
 
 // Access Control: Only Admins
-if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 1) {
+if ($_SESSION['role_id'] != 1) {
     header("Location: dashboard.php");
     exit();
 }
@@ -32,10 +32,10 @@ $locs = $pdo->query("SELECT l.*, d.name as dep_name
 </head>
 <body class="bg-light">
 
-<div class="d-flex" id="wrapper">
+<div id="wrapper">
     <?php include '../includes/sidebar.php'; ?>
 
-    <div class="main-content w-100" id="content">
+    <div class="main-content" id="content">
         <?php include '../includes/navbar.php'; ?>
         <div class="p-4">
             <div class="d-flex justify-content-between align-items-center mb-4"></div>
@@ -70,7 +70,7 @@ $locs = $pdo->query("SELECT l.*, d.name as dep_name
                     <tbody>
                         <?php foreach($deps as $d): ?>
                         <tr>
-                            <td class="ps-3"><?php echo $d['name']; ?></td>
+                            <td class="ps-3"><?php echo htmlspecialchars($d['name']); ?></td>
                             <td class="text-end">
                                 <button class="btn btn-link btn-sm text-primary p-0 me-2" data-bs-toggle="modal" data-bs-target="#editDepModal<?php echo $d['id']; ?>">
                                     <i class="fas fa-edit"></i>
@@ -92,8 +92,8 @@ $locs = $pdo->query("SELECT l.*, d.name as dep_name
                                     <div class="modal-body py-0">
                                         <input type="hidden" name="dept_id" value="<?php echo $d['id']; ?>">
                                         <div class="mb-3">
-                                            <label class="form-label small">Name</label>
-                                            <input type="text" name="name" class="form-control" value="<?php echo htmlspecialchars($d['name']); ?>" required>
+                                            <label for="edit_dept_name_<?php echo $d['id']; ?>" class="form-label small">Name</label>
+                                            <input type="text" id="edit_dept_name_<?php echo $d['id']; ?>" name="name" class="form-control" value="<?php echo htmlspecialchars($d['name']); ?>" required autocomplete="off">
                                         </div>
                                     </div>
                                     <div class="modal-footer border-0">
@@ -121,8 +121,8 @@ $locs = $pdo->query("SELECT l.*, d.name as dep_name
                     <tbody>
                         <?php foreach($locs as $l): ?>
                         <tr>
-                            <td class="ps-3 fw-bold"><?php echo $l['name']; ?></td>
-                            <td><span class="badge bg-light text-dark border"><?php echo $l['dep_name'] ?? 'General'; ?></span></td>
+                            <td class="ps-3 fw-bold"><?php echo htmlspecialchars($l['name']); ?></td>
+                            <td><span class="badge bg-light text-dark border"><?php echo htmlspecialchars($l['dep_name'] ?? 'General'); ?></span></td>
                             <td class="text-end">
                                 <button class="btn btn-link btn-sm text-primary p-0 me-2" data-bs-toggle="modal" data-bs-target="#editLocModal<?php echo $l['id']; ?>">
                                     <i class="fas fa-edit"></i>
@@ -144,12 +144,12 @@ $locs = $pdo->query("SELECT l.*, d.name as dep_name
                                     <div class="modal-body">
                                         <input type="hidden" name="location_id" value="<?php echo $l['id']; ?>">
                                         <div class="mb-3">
-                                            <label class="form-label small">Location Name</label>
-                                            <input type="text" name="name" class="form-control" value="<?php echo htmlspecialchars($l['name']); ?>" required>
+                                            <label for="edit_loc_name_<?php echo $l['id']; ?>" class="form-label small">Location Name</label>
+                                            <input type="text" id="edit_loc_name_<?php echo $l['id']; ?>" name="name" class="form-control" value="<?php echo htmlspecialchars($l['name']); ?>" required autocomplete="off">
                                         </div>
                                         <div class="mb-3">
-                                            <label class="form-label small">Link to Department</label>
-                                            <select name="department_id" class="form-select">
+                                            <label for="edit_loc_dept_<?php echo $l['id']; ?>" class="form-label small">Link to Department</label>
+                                            <select id="edit_loc_dept_<?php echo $l['id']; ?>" name="department_id" class="form-select">
                                                 <option value="">General</option>
                                                 <?php foreach($deps as $dept_opt): ?>
                                                     <option value="<?php echo $dept_opt['id']; ?>" <?php echo ($l['department_id'] == $dept_opt['id']) ? 'selected' : ''; ?>>
@@ -182,8 +182,8 @@ $locs = $pdo->query("SELECT l.*, d.name as dep_name
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <label class="form-label">Department Name</label>
-                <input type="text" name="name" class="form-control" required>
+                <label for="add_dept_name" class="form-label">Department Name</label>
+                <input type="text" id="add_dept_name" name="name" class="form-control" required autocomplete="off">
             </div>
             <div class="modal-footer">
                 <button type="submit" name="add_department" class="btn btn-primary">Save</button>
@@ -202,12 +202,12 @@ $locs = $pdo->query("SELECT l.*, d.name as dep_name
             </div>
             <div class="modal-body">
                 <div class="mb-3">
-                    <label class="form-label">Location Name</label>
-                    <input type="text" name="name" class="form-control" required>
+                    <label for="add_loc_name" class="form-label">Location Name</label>
+                    <input type="text" id="add_loc_name" name="name" class="form-control" required autocomplete="off">
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Linked Department</label>
-                    <select name="department_id" class="form-select">
+                    <label for="add_loc_dept" class="form-label">Linked Department</label>
+                    <select id="add_loc_dept" name="department_id" class="form-select">
                         <option value="">General</option>
                         <?php foreach($deps as $d): ?>
                             <option value="<?php echo $d['id']; ?>"><?php echo $d['name']; ?></option>
