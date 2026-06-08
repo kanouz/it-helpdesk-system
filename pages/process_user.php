@@ -9,6 +9,11 @@ if ($_SESSION['role_id'] != 1) {
 
 // 2. إضافة مستخدم جديد
 if (isset($_POST['add_user'])) {
+    // CSRF Verification
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
+
     $name = trim($_POST['name']);
     $email = trim($_POST['email']);
     $password = $_POST['password'];
@@ -52,6 +57,11 @@ if (isset($_GET['delete_id'])) {
 
 // 4. تحديث مستخدم (تم التعديل ليشمل الإيميل)
 if (isset($_POST['update_user'])) {
+    // CSRF Verification
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
+
     $id = $_POST['user_id'];
     $name = trim($_POST['name']);
     $email = trim($_POST['email']); // الإيميل الجديد من الفورم

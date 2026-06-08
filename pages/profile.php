@@ -102,6 +102,7 @@ $profilePic = !empty($userData['profile_image']) && file_exists("../assets/uploa
                                 
                                 <div class="tab-pane fade show active" id="info" role="tabpanel" aria-labelledby="info-tab">
                                     <form action="../actions/update_profile.php" method="POST" enctype="multipart/form-data">
+                                        <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                                         <div class="row g-3">
                                             <div class="col-md-12 mb-3">
                                                 <label for="profile_image" class="form-label small fw-bold text-muted">Update Profile Image</label>
@@ -128,6 +129,7 @@ $profilePic = !empty($userData['profile_image']) && file_exists("../assets/uploa
                                 
                                 <div class="tab-pane fade" id="security" role="tabpanel" aria-labelledby="security-tab">
                                     <form action="../actions/update_password.php" method="POST">
+                                        <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                                         <div class="row g-3">
                                             <div class="col-md-12">
                                                 <label for="current_password" class="form-label small fw-bold">Current Password</label>

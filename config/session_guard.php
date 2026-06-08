@@ -12,6 +12,11 @@ header("Cache-Control: post-check=0, pre-check=0", false);
 header("Pragma: no-cache");
 header("Expires: Sat, 01 Jan 2000 00:00:00 GMT");
 
+// 3. Generate CSRF Token if not exists
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 // 3. Verify Authentication
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../auth/login.php");

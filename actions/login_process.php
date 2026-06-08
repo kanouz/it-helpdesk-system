@@ -4,6 +4,11 @@ session_start();
 require_once '../config/db.php';
 
 if (isset($_POST['login_btn'])) {
+    // Verify CSRF Token
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
+
     $email = trim($_POST['email']);
     $password = $_POST['password'];
 

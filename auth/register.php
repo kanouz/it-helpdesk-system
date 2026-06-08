@@ -4,6 +4,11 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// CSRF Token Generation
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Pragma: no-cache");
 header("Expires: Sat, 01 Jan 2000 00:00:00 GMT");
@@ -59,36 +64,37 @@ if (isset($_SESSION['user_id'])) {
     <?php endif; ?>
 
     <form action="../actions/register_process.php" method="POST">
+        <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
         <div class="row g-3">
             <div class="col-md-6">
-                <label class="form-label fw-bold">Full Name</label>
+                <label for="reg_name" class="form-label fw-bold">Full Name</label>
                 <div class="input-group">
                     <span class="input-group-text border-0 bg-light"><i class="fas fa-user text-muted"></i></span>
-                    <input type="text" name="name" class="form-control border-0 bg-light" placeholder="Enter full name" required>
+                    <input type="text" id="reg_name" name="name" class="form-control border-0 bg-light" placeholder="Enter full name" required autocomplete="name">
                 </div>
             </div>
 
             <div class="col-md-6">
-                <label class="form-label fw-bold">Username</label>
+                <label for="reg_username" class="form-label fw-bold">Username</label>
                 <div class="input-group">
                     <span class="input-group-text border-0 bg-light"><i class="fas fa-at text-muted"></i></span>
-                    <input type="text" name="username" class="form-control border-0 bg-light" placeholder="Choose username" required>
+                    <input type="text" id="reg_username" name="username" class="form-control border-0 bg-light" placeholder="Choose username" required autocomplete="username">
                 </div>
             </div>
 
             <div class="col-md-12">
-                <label class="form-label fw-bold">Professional Email</label>
+                <label for="reg_email" class="form-label fw-bold">Professional Email</label>
                 <div class="input-group">
                     <span class="input-group-text border-0 bg-light"><i class="fas fa-envelope text-muted"></i></span>
-                    <input type="email" name="email" class="form-control border-0 bg-light" placeholder="email@company.com" required>
+                    <input type="email" id="reg_email" name="email" class="form-control border-0 bg-light" placeholder="email@company.com" required autocomplete="email">
                 </div>
             </div>
 
             <div class="col-md-12">
-                <label class="form-label fw-bold">Department</label>
+                <label for="reg_dept" class="form-label fw-bold">Department</label>
                 <div class="input-group">
                     <span class="input-group-text border-0 bg-light"><i class="fas fa-building text-muted"></i></span>
-                    <select name="department_id" class="form-select border-0 bg-light" required>
+                    <select id="reg_dept" name="department_id" class="form-select border-0 bg-light" required>
                         <option value="">Select Department...</option>
                         <option value="1">Information Technology</option>
                         <option value="2">Human Resources</option>
@@ -98,10 +104,10 @@ if (isset($_SESSION['user_id'])) {
             </div>
 
             <div class="col-md-6">
-                <label class="form-label fw-bold">Password</label>
+                <label for="pass1" class="form-label fw-bold">Password</label>
                 <div class="input-group">
                     <span class="input-group-text border-0 bg-light"><i class="fas fa-lock text-muted"></i></span>
-                    <input type="password" name="password" id="pass1" class="form-control border-0 bg-light" placeholder="Min. 8 characters" minlength="8" required>
+                    <input type="password" name="password" id="pass1" class="form-control border-0 bg-light" placeholder="Min. 8 characters" minlength="8" required autocomplete="new-password">
                     <button class="btn btn-light border-0" type="button" onclick="togglePassword('pass1', this)">
                         <i class="fas fa-eye text-muted"></i>
                     </button>
@@ -109,10 +115,10 @@ if (isset($_SESSION['user_id'])) {
             </div>
 
             <div class="col-md-6">
-                <label class="form-label fw-bold">Confirm Password</label>
+                <label for="pass2" class="form-label fw-bold">Confirm Password</label>
                 <div class="input-group">
                     <span class="input-group-text border-0 bg-light"><i class="fas fa-check-double text-muted"></i></span>
-                    <input type="password" name="confirm_password" id="pass2" class="form-control border-0 bg-light" placeholder="Repeat password" required>
+                    <input type="password" name="confirm_password" id="pass2" class="form-control border-0 bg-light" placeholder="Repeat password" required autocomplete="new-password">
                     <button class="btn btn-light border-0" type="button" onclick="togglePassword('pass2', this)">
                         <i class="fas fa-eye text-muted"></i>
                     </button>

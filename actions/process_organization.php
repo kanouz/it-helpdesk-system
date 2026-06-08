@@ -11,6 +11,11 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 1) {
 
 // Add Department
 if (isset($_POST['add_department'])) {
+    // CSRF Verification
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
+
     $name = trim($_POST['name']);
     if (!empty($name)) {
         try {
@@ -28,6 +33,11 @@ if (isset($_POST['add_department'])) {
 
 // Update Department (Logic for future edit modals)
 if (isset($_POST['update_department'])) {
+    // CSRF Verification
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
+
     $id = (int)$_POST['dept_id'];
     $name = trim($_POST['name']);
     if (!empty($name) && $id > 0) {
@@ -48,6 +58,11 @@ if (isset($_POST['update_department'])) {
 
 // Add Location
 if (isset($_POST['add_location'])) {
+    // CSRF Verification
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
+
     $name = trim($_POST['name']);
     $dep_id = !empty($_POST['department_id']) ? (int)$_POST['department_id'] : null;
     if (!empty($name)) {
@@ -66,6 +81,11 @@ if (isset($_POST['add_location'])) {
 
 // Update Location (Logic for future edit modals)
 if (isset($_POST['update_location'])) {
+    // CSRF Verification
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
+
     $id = (int)$_POST['location_id'];
     $name = trim($_POST['name']);
     $dep_id = !empty($_POST['department_id']) ? (int)$_POST['department_id'] : null;

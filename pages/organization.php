@@ -90,6 +90,7 @@ $locs = $pdo->query("SELECT l.*, d.name as dep_name
                                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                     </div>
                                     <div class="modal-body py-0">
+                                        <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                                         <input type="hidden" name="dept_id" value="<?php echo $d['id']; ?>">
                                         <div class="mb-3">
                                             <label for="edit_dept_name_<?php echo $d['id']; ?>" class="form-label small">Name</label>
@@ -142,6 +143,7 @@ $locs = $pdo->query("SELECT l.*, d.name as dep_name
                                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                     </div>
                                     <div class="modal-body">
+                                        <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                                         <input type="hidden" name="location_id" value="<?php echo $l['id']; ?>">
                                         <div class="mb-3">
                                             <label for="edit_loc_name_<?php echo $l['id']; ?>" class="form-label small">Location Name</label>
@@ -182,6 +184,7 @@ $locs = $pdo->query("SELECT l.*, d.name as dep_name
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                 <label for="add_dept_name" class="form-label">Department Name</label>
                 <input type="text" id="add_dept_name" name="name" class="form-control" required autocomplete="off">
             </div>
@@ -201,6 +204,7 @@ $locs = $pdo->query("SELECT l.*, d.name as dep_name
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                 <div class="mb-3">
                     <label for="add_loc_name" class="form-label">Location Name</label>
                     <input type="text" id="add_loc_name" name="name" class="form-control" required autocomplete="off">

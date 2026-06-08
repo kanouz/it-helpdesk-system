@@ -81,6 +81,7 @@ $role_id = $_SESSION['role_id'] ?? 3;
             <ul class="collapse list-unstyled ps-3 <?php echo in_array($current_page, ['users.php', 'organization.php']) ? 'show' : ''; ?>" id="adminSub">
                 <li><a href="users.php" class="nav-link small <?php echo $current_page == 'users.php' ? 'active' : ''; ?>"><i class="fas fa-users me-2"></i> Users List</a></li>
                 <li><a href="organization.php" class="nav-link small <?php echo $current_page == 'organization.php' ? 'active' : ''; ?>"><i class="fas fa-sitemap me-2"></i> Company Setup</a></li>
+                <li><a href="audit_logs.php" class="nav-link small <?php echo $current_page == 'audit_logs.php' ? 'active' : ''; ?>"><i class="fas fa-history me-2"></i> Audit Logs</a></li>
             </ul>
         </li>
         <?php endif; ?>

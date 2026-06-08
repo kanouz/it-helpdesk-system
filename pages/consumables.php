@@ -104,6 +104,7 @@ $items = $pdo->query($sql)->fetchAll();
                                     </td>
                                     <td>
                                         <form action="../actions/handle_consumables.php" method="POST" class="d-flex gap-2 align-items-center">
+                                            <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                                             <input type="hidden" name="consumable_id" value="<?php echo $item['id']; ?>">
                                             
                                             <div class="input-group input-group-sm bg-light rounded-3 p-1" style="width: 140px; border: 1px solid #eee;">
@@ -154,6 +155,7 @@ $items = $pdo->query($sql)->fetchAll();
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
+                    <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                     <input type="hidden" name="consumable_id" value="<?php echo $item['id']; ?>">
                     <div class="mb-4">
                         <label class="form-label small fw-bold">Item Name</label>
@@ -198,6 +200,7 @@ $items = $pdo->query($sql)->fetchAll();
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
+                    <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                     <div class="mb-4">
                         <label class="form-label small fw-bold">Item Name *</label>
                         <input type="text" name="name" class="form-control bg-light border-0 py-2" placeholder="e.g. Toner HP Laserjet 85A" required>

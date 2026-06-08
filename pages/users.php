@@ -146,6 +146,7 @@ $users = $stmt->fetchAll();
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <form action="process_user.php" method="POST">
+                    <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                     <div class="modal-body p-4">
                         <div class="mb-3">
                             <label for="add_name" class="form-label small fw-bold">Full Name</label>
@@ -190,6 +191,7 @@ $users = $stmt->fetchAll();
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <form action="process_user.php" method="POST">
+                    <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                     <input type="hidden" name="user_id" value="<?php echo $u['id']; ?>">
                     <div class="modal-body p-4">
                         <div class="mb-3">

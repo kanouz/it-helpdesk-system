@@ -4,6 +4,11 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// CSRF Token Generation
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Pragma: no-cache");
 header("Expires: Sat, 01 Jan 2000 00:00:00 GMT");
@@ -62,22 +67,23 @@ if (isset($_SESSION['user_id'])) {
 <?php endif; ?>
 
     <form action="../actions/login_process.php" method="POST">
+        <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
         <div class="mb-3">
-            <label class="form-label small fw-bold">Email Address</label>
+            <label for="login_email" class="form-label small fw-bold">Email Address</label>
             <div class="input-group">
                 <span class="input-group-text bg-light border-0"><i class="fas fa-envelope text-muted small"></i></span>
-                <input type="email" name="email" class="form-control border-0 bg-light" 
+                <input type="email" id="login_email" name="email" class="form-control border-0 bg-light" 
                 placeholder="name@company.com" 
                 value="<?php echo isset($_COOKIE['user_email']) ? htmlspecialchars($_COOKIE['user_email']) : ''; ?>" 
-                required>         
+                required autocomplete="email">         
             </div>
         </div>
 
         <div class="mb-3">
-            <label class="form-label small fw-bold">Password</label>
+            <label for="loginPass" class="form-label small fw-bold">Password</label>
             <div class="input-group">
                 <span class="input-group-text bg-light border-0"><i class="fas fa-lock text-muted small"></i></span>
-                <input type="password" id="loginPass" name="password" class="form-control border-0 bg-light" placeholder="••••••••" required>
+                <input type="password" id="loginPass" name="password" class="form-control border-0 bg-light" placeholder="••••••••" required autocomplete="current-password">
                 <button class="btn btn-light border-0 bg-light" type="button" onclick="togglePassword('loginPass', this)">
                     <i class="fas fa-eye text-muted"></i>
                 </button>

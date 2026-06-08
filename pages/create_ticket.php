@@ -104,6 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 <div class="col-lg-8">
                     <div class="card border-0 shadow-sm rounded-4 p-4">
                         <form action="" method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                             <div class="mb-3">
                                 <label for="title" class="form-label fw-bold">Issue Title</label>
                                 <input type="text" id="title" name="title" class="form-control" placeholder="Briefly describe the issue" value="<?php echo $pre_subject; ?>" required autocomplete="off">
