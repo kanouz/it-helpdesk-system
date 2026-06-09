@@ -35,6 +35,7 @@ try {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/dashboard.css">
     <style>
+        body { font-size: 0.85rem; }
         .bg-primary-soft { background-color: #e7f1ff; color: #0d6efd; }
         .bg-success-soft { background-color: #e6fcf5; color: #0ca678; }
         .bg-warning-soft { background-color: #fff9db; color: #f08c00; }

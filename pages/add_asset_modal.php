@@ -15,6 +15,7 @@
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
+            <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
             <div class="modal-body p-0">
                 <div class="row g-0">
                     <!-- Left Section: Identification & Type -->
