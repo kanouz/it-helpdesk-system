@@ -3,14 +3,21 @@ session_start();
 require_once '../config/db.php';
 
 // Handle Ticket Modification (Admin Only)
-if (isset($_POST['action']) && $_POST['action'] == 'edit_ticket' && $_SESSION['role_id'] == 1) {
+if (isset($_POST['action']) && $_POST['action'] == 'edit_ticket' && ($_SESSION['role_id'] == 1 || $_SESSION['role_id'] == 2)) {
+    // CSRF Verification
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
     $ticket_id = $_POST['ticket_id'];
     $priority = $_POST['priority'];
     $category = $_POST['category'];
+    $description = htmlspecialchars(trim($_POST['description'])); // Added description
     $title = htmlspecialchars(trim($_POST['title']));
     
-    $stmt = $pdo->prepare("UPDATE tickets SET priority = ?, category = ?, title = ? WHERE id = ?");
-    $stmt->execute([$priority, $category, $title, $ticket_id]);
+    $stmt = $pdo->prepare("UPDATE tickets SET priority = ?, category = ?, title = ?, description = ? WHERE id = ?");
+    if ($stmt->execute([$priority, $category, $title, $description, $ticket_id])) {
+        logAction($pdo, $_SESSION['user_id'], 'UPDATE', 'Ticket', $ticket_id, "Modified ticket #$ticket_id. Title: $title, Priority: $priority, Category: $category");
+    }
     
     $back = $_POST['back_url'] ?? "../pages/view_ticket.php?id=$ticket_id";
     header("Location: " . $back . "&msg=ticket_updated");
@@ -18,15 +25,21 @@ if (isset($_POST['action']) && $_POST['action'] == 'edit_ticket' && $_SESSION['r
 }
 
 // Handle Closure with Review (Creator Only)
-if (isset($_POST['action']) && $_POST['action'] == 'close_with_review') {
+if (isset($_POST['action']) && $_POST['action'] == 'close_with_review' && $_SESSION['role_id'] == 3) {
+    // CSRF Verification
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
     $ticket_id = $_POST['ticket_id'];
     $rating = (int)$_POST['rating'];
     $notes = htmlspecialchars($_POST['closure_notes']);
     $user_id = $_SESSION['user_id'];
 
     // Ensure only creator can review and close their own ticket
-    $stmt = $pdo->prepare("UPDATE tickets SET status = 'closed', rating = ?, closure_notes = ? WHERE id = ? AND created_by = ?");
-    $stmt->execute([$rating, $notes, $ticket_id, $user_id]);
+    if ($stmt = $pdo->prepare("UPDATE tickets SET status = 'closed', rating = ?, closure_notes = ? WHERE id = ? AND created_by = ?")) {
+        $stmt->execute([$rating, $notes, $ticket_id, $user_id]);
+        logAction($pdo, $user_id, 'UPDATE', 'Ticket', $ticket_id, "User closed ticket #$ticket_id with rating: $rating, feedback: $notes");
+    }
 
     header("Location: ../pages/view_ticket.php?id=$ticket_id&msg=ticket_closed");
     exit();
@@ -34,11 +47,17 @@ if (isset($_POST['action']) && $_POST['action'] == 'close_with_review') {
 
 // 1. عملية التعيين (Assign)
 if (isset($_POST['submit_assign'])) {
+    // CSRF Verification
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
     $ticket_id = $_POST['ticket_id'];
     $tech_id = $_POST['technician_id'];
     
-    $stmt = $pdo->prepare("UPDATE tickets SET assigned_to = ?, status = 'pending' WHERE id = ?");
-    $stmt->execute([$tech_id, $ticket_id]);
+    if ($stmt = $pdo->prepare("UPDATE tickets SET assigned_to = ?, status = 'pending' WHERE id = ?")) {
+        $stmt->execute([$tech_id, $ticket_id]);
+        logAction($pdo, $_SESSION['user_id'], 'UPDATE', 'Ticket', $ticket_id, "Assigned ticket #$ticket_id to Technician ID: $tech_id");
+    }
     header("Location: ../pages/tickets.php?msg=assigned");
     exit();
 }
@@ -57,6 +76,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'assign_to_me' && isset($_GET['
         if (empty($current_assigned)) { // إذا كانت غير معينة
             $stmt = $pdo->prepare("UPDATE tickets SET assigned_to = ?, status = 'pending' WHERE id = ?");
             $stmt->execute([$tech_id, $ticket_id]);
+            logAction($pdo, $_SESSION['user_id'], 'UPDATE', 'Ticket', $ticket_id, "Technician assigned ticket #$ticket_id to themselves.");
             $back = $_SERVER['HTTP_REFERER'] ?? "../pages/view_ticket.php?id=$ticket_id";
             header("Location: " . $back . "&msg=assigned_to_you");
         } else {
@@ -70,6 +90,11 @@ if (isset($_GET['action']) && $_GET['action'] == 'assign_to_me' && isset($_GET['
 
 // 3. عملية حل التذكرة مع ملاحظة (Resolve with Note)
 if (isset($_POST['submit_resolve_with_note'])) {
+    // CSRF Verification
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
+
     $ticket_id = $_POST['ticket_id'];
     $resolution_note = htmlspecialchars($_POST['resolution_note']);
     $resolved_by = $_SESSION['user_id']; // The user resolving the ticket
@@ -79,6 +104,7 @@ if (isset($_POST['submit_resolve_with_note'])) {
 
         $stmt = $pdo->prepare("UPDATE tickets SET status = 'awaiting_feedback', resolution_notes = ?, resolved_by = ?, resolved_at = NOW() WHERE id = ?");
         $stmt->execute([$resolution_note, $resolved_by, $ticket_id]);
+        logAction($pdo, $_SESSION['user_id'], 'UPDATE', 'Ticket', $ticket_id, "Marked ticket #$ticket_id as 'awaiting_feedback'. Resolution: $resolution_note");
 
         // يمكنك هنا إضافة منطق لإرسال إشعار لصاحب التذكرة بأن تذكرته قد تم حلها
         // (كما هو الحال في pages/update_ticket_status.php الذي سنقوم بإزالته)
@@ -98,8 +124,10 @@ if (isset($_GET['action']) && $_GET['action'] == 'update_status') {
     $ticket_id = $_GET['id'];
     $new_status = $_GET['status'];
     
-    $stmt = $pdo->prepare("UPDATE tickets SET status = ? WHERE id = ?");
-    $stmt->execute([$new_status, $ticket_id]);
+    if ($stmt = $pdo->prepare("UPDATE tickets SET status = ? WHERE id = ?")) {
+        $stmt->execute([$new_status, $ticket_id]);
+        logAction($pdo, $_SESSION['user_id'], 'UPDATE', 'Ticket Status', $ticket_id, "Changed status of ticket #$ticket_id to: $new_status");
+    }
     
     $back = $_SERVER['HTTP_REFERER'] ?? '../pages/tickets.php';
     header("Location: " . $back);
@@ -107,6 +135,11 @@ if (isset($_GET['action']) && $_GET['action'] == 'update_status') {
 }
 
 if (isset($_POST['add_comment'])) {
+    // CSRF Verification
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
+
     $ticket_id = $_POST['ticket_id'];
     $message = htmlspecialchars($_POST['message']); // تنظيف الميساج
     $supplier_id = $_POST['supplier_id'];
@@ -128,8 +161,10 @@ if (isset($_POST['add_comment'])) {
 
     $final_message = $supplier_tag . " " . $message;
 
-    $stmt = $pdo->prepare("INSERT INTO ticket_comments (ticket_id, user_id, message) VALUES (?, ?, ?)");
-    $stmt->execute([$ticket_id, $user_id, $final_message]);
+    if ($stmt = $pdo->prepare("INSERT INTO ticket_comments (ticket_id, user_id, message) VALUES (?, ?, ?)")) {
+        $stmt->execute([$ticket_id, $user_id, $final_message]);
+        logAction($pdo, $_SESSION['user_id'], 'CREATE', 'Ticket Comment', $ticket_id, "Added comment to ticket #$ticket_id: $final_message");
+    }
 
     header("Location: ../pages/view_ticket.php?id=$ticket_id&msg=updated");
     exit();

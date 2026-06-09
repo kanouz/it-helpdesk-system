@@ -26,7 +26,6 @@ $items = $pdo->query($sql)->fetchAll();
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/dashboard.css">
     <style>
-        body { font-size: 0.85rem; }
         /* التنسيقات الخاصة بالمستهلكات */
         .status-pill { font-size: 0.75rem; padding: 0.3rem 0.8rem; border-radius: 50px; }
         .low-stock-row { border-left: 4px solid #dc3545 !important; background-color: #fff5f5 !important; }

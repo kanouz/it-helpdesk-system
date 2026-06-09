@@ -189,35 +189,19 @@ $rm = $role_meta[$role_id] ?? $role_meta[3];
 $hour          = (int) date('H');
 $greeting_word = $hour < 12 ? 'morning' : ($hour < 18 ? 'afternoon' : 'evening');
 $first_name    = htmlspecialchars(explode(' ', trim($user_name))[0]);
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard — IT Helpdesk</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Separate dashboard stylesheet — clean code architecture -->
+
+$page_title = "Dashboard — IT Helpdesk";
+$extra_css = '
     <link rel="stylesheet" href="../assets/css/dashboardd.css">
-    <link rel="stylesheet" href="../assets/css/dashboard.css">
     <link rel="stylesheet" href="../assets/css/print.css" media="print">
     <style>
-        body { font-size: 0.85rem; }
         .kpi-card { padding: 1rem; }
         .kpi-value { font-size: 1.5rem; }
         .chart-card { padding: 1rem; }
-    </style>
-</head>
-<body>
+    </style>';
 
-    <div id="wrapper">
-        <?php include '../includes/sidebar.php'; ?>
-
-    <div class="main-content" id="content">
-        <div class="d-print-none">
-            <?php include '../includes/navbar.php'; ?>
-        </div>
+include '../includes/header.php';
+?>
 
         <div class="page-body">
 
@@ -661,16 +645,12 @@ $first_name    = htmlspecialchars(explode(' ', trim($user_name))[0]);
 
 <?php if ($role_id == 1 || $role_id == 2) include 'add_asset_modal.php'; ?>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<?php 
+ob_start(); // Capture custom scripts
+?>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="../assets/js/print-helper.js"></script> 
+<script src="../assets/js/print-helper.js"></script>
 <script>
-/* ── Sidebar toggle ──────────────────────────────────────────── */
-document.getElementById('sidebarCollapse')?.addEventListener('click', function () {
-    document.getElementById('sidebar').classList.toggle('hidden');
-    document.getElementById('content').classList.toggle('expanded');
-});
-
 <?php if ($role_id == 1 || $role_id == 2): ?>
 /* ══════════════════════════════════════════════════════════════
    Chart.js — Global Config & Advanced Charts
@@ -957,6 +937,9 @@ const TOOLTIP = {
 
 <?php endif; ?>
 </script>
+<?php 
+$extra_js = ob_get_clean(); 
+?>
 
 <!-- Print-only footer — hidden on screen -->
 <div class="print-footer d-none" style="display:none;">
@@ -964,5 +947,4 @@ const TOOLTIP = {
     Confidential &nbsp;·&nbsp; <?php echo date('Y'); ?>
 </div>
 
-</body>
-</html>
+<?php include '../includes/footer.php'; ?>

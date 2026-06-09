@@ -93,6 +93,7 @@ try {
                                             <!-- Quick Status Toggle for Techs -->
                                             <?php if($_SESSION['role_id'] == 2): ?>
                                                 <form action="../actions/handle_asset_status.php" method="POST" class="d-inline-block ms-3">
+                                                    <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                                                     <input type="hidden" name="asset_id" value="<?php echo $asset['id']; ?>">
                                                     <div class="input-group input-group-sm">
                                                         <select name="status" class="form-select border-primary-subtle bg-light small" style="font-size: 0.7rem;">
@@ -185,6 +186,7 @@ try {
     <div class="modal-dialog modal-dialog-centered">
         <form action="../actions/handle_maintenance.php" method="POST" class="modal-content border-0 shadow rounded-4">
             <div class="modal-header border-0">
+                <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                 <h5 class="fw-bold">Record Maintenance</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>

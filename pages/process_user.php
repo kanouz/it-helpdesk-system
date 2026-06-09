@@ -91,6 +91,7 @@ if (isset($_POST['update_user'])) {
             $stmt = $pdo->prepare("UPDATE users SET name = ?, email = ?, role_id = ? WHERE id = ?");
             $stmt->execute([$name, $email, $role_id, $id]);
         }
+        logAction($pdo, $_SESSION['user_id'], 'UPDATE', 'User', $id, "Updated user ID: $id (Name: $name, Email: $email, Role: $role_id)");
         
         header("Location: users.php?success=User updated successfully");
     } catch (PDOException $e) {

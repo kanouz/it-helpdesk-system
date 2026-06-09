@@ -48,6 +48,8 @@ if (isset($_POST['update_department'])) {
         try {
             $stmt = $pdo->prepare("UPDATE departments SET name = ? WHERE id = ?");
             $stmt->execute([$name, $id]);
+            logAction($pdo, $_SESSION['user_id'], 'UPDATE', 'Department', $id, "Updated department name to: $name");
+            
             header("Location: ../pages/organization.php?success=Department updated successfully.");
         } catch (PDOException $e) {
             header("Location: ../pages/organization.php?error=Failed to update department.");
@@ -73,6 +75,9 @@ if (isset($_POST['add_location'])) {
         try {
             $stmt = $pdo->prepare("INSERT INTO locations (name, department_id) VALUES (?, ?)");
             $stmt->execute([$name, $dep_id]);
+            $new_id = $pdo->lastInsertId();
+            logAction($pdo, $_SESSION['user_id'], 'CREATE', 'Location', $new_id, "Added location: $name" . ($dep_id ? " (Dept ID: $dep_id)" : ""));
+            
             header("Location: ../pages/organization.php?success=Location added successfully.");
         } catch (PDOException $e) {
             header("Location: ../pages/organization.php?error=Failed to add location.");
@@ -97,6 +102,8 @@ if (isset($_POST['update_location'])) {
         try {
             $stmt = $pdo->prepare("UPDATE locations SET name = ?, department_id = ? WHERE id = ?");
             $stmt->execute([$name, $dep_id, $id]);
+            logAction($pdo, $_SESSION['user_id'], 'UPDATE', 'Location', $id, "Updated location name to: $name" . ($dep_id ? " (Dept ID: $dep_id)" : ""));
+            
             header("Location: ../pages/organization.php?success=Location updated successfully.");
         } catch (PDOException $e) {
             header("Location: ../pages/organization.php?error=Failed to update location.");
@@ -115,11 +122,13 @@ if (isset($_GET['action']) && isset($_GET['id'])) {
         if ($_GET['action'] == 'delete_department') {
             $stmt = $pdo->prepare("DELETE FROM departments WHERE id = ?");
             $stmt->execute([$id]);
+            logAction($pdo, $_SESSION['user_id'], 'DELETE', 'Department', $id, "Deleted department ID: $id");
             header("Location: ../pages/organization.php?success=Department deleted successfully.");
         } 
         elseif ($_GET['action'] == 'delete_location') {
             $stmt = $pdo->prepare("DELETE FROM locations WHERE id = ?");
             $stmt->execute([$id]);
+            logAction($pdo, $_SESSION['user_id'], 'DELETE', 'Location', $id, "Deleted location ID: $id");
             header("Location: ../pages/organization.php?success=Location deleted successfully.");
         }
     } catch (PDOException $e) {

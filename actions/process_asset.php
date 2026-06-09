@@ -9,6 +9,11 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['role_id'] != 1 && $_SESSION['rol
 }
 
 if (isset($_POST['add_asset'])) {
+    // CSRF Verification
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
+
     // Sanitize and collect inputs
     $name = htmlspecialchars(trim($_POST['name']));
     $model_number = htmlspecialchars(trim($_POST['model_number']));
@@ -50,6 +55,8 @@ if (isset($_POST['add_asset'])) {
             $asset_type_id, $location_id, $supplier_id, $assigned_to
         ]);
 
+        $new_asset_id = $pdo->lastInsertId();
+        logAction($pdo, $_SESSION['user_id'], 'CREATE', 'Asset', $new_asset_id, "Registered new asset: $name (SN: $serial_number)");
         header("Location: ../pages/assets.php?success=Asset registered successfully");
     } catch (PDOException $e) {
         header("Location: ../pages/assets.php?error=" . urlencode($e->getMessage()));
@@ -97,10 +104,7 @@ if (isset($_POST['update_asset'])) {
             $supplier_id, $purchase_cost, $purchase_date, $warranty_expiry, $asset_id
         ]);
 
-        // Log assignment/update to asset_history
-        $log_msg = "Asset updated. Status: $status. Assigned to ID: " . ($assigned_to ?: 'None');
-        $log_stmt = $pdo->prepare("INSERT INTO asset_history (asset_id, user_id, action, details) VALUES (?, ?, 'Update', ?)");
-        $log_stmt->execute([$asset_id, $_SESSION['user_id'], $log_msg]);
+        logAction($pdo, $_SESSION['user_id'], 'UPDATE', 'Asset', $asset_id, "Updated asset: $name (SN: $serial_number). Status: $status, Assigned to: " . ($assigned_to ?: 'None'));
 
         header("Location: ../pages/assets.php?success=Asset updated successfully");
     } catch (PDOException $e) {

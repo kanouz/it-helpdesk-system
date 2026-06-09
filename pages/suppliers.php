@@ -35,7 +35,6 @@ try {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/dashboard.css">
     <style>
-        body { font-size: 0.85rem; }
         .bg-primary-soft { background-color: #e7f1ff; color: #0d6efd; }
         .bg-success-soft { background-color: #e6fcf5; color: #0ca678; }
         .bg-warning-soft { background-color: #fff9db; color: #f08c00; }
@@ -133,6 +132,7 @@ try {
         <div class="modal-content border-0 shadow-lg rounded-4">
             <form action="../actions/handle_suppliers.php" method="POST">
                 <div class="modal-header bg-light border-0 py-3">
+                    <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                     <h6 class="modal-title fw-bold"><i class="fas fa-truck-field me-2"></i>New Supplier Details</h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
@@ -176,6 +176,7 @@ try {
         <div class="modal-content border-0 shadow-lg rounded-4">
             <form action="../actions/handle_suppliers.php" method="POST">
                 <div class="modal-header bg-light border-0 py-3">
+                    <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                     <h6 class="modal-title fw-bold"><i class="fas fa-edit me-2"></i>Edit Supplier: <?php echo htmlspecialchars($sup['name']); ?></h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>

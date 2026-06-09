@@ -53,29 +53,16 @@ try {
 } catch (PDOException $e) {
     die("Database Error: " . $e->getMessage());
 }
-?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Asset Management - IT Inventory</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../assets/css/dashboard.css">
+$page_title = "Asset Management - IT Inventory";
+$extra_css = '
     <style>
-        body { font-size: 0.85rem; }
         .status-pill { font-size: 0.75rem; padding: 0.3rem 0.8rem; border-radius: 50px; }
         .stock-alert { border-left: 4px solid #dc3545; background-color: #fff5f5; }
-    </style>
-</head>
-<body class="bg-light">
+    </style>';
 
-<div id="wrapper">
-    <?php include '../includes/sidebar.php'; ?>
-
-    <div class="main-content" id="content">
-        <?php include '../includes/navbar.php'; ?>
+include '../includes/header.php';
+?>
         <div class="p-4">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <div>
@@ -339,12 +326,4 @@ try {
 
 <?php include 'add_asset_modal.php'; ?>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    document.getElementById('sidebarCollapse')?.addEventListener('click', function() {
-        document.getElementById('sidebar').classList.toggle('hidden');
-        document.getElementById('content').classList.toggle('expanded');
-    });
-</script>
-</body>
-</html>
+<?php include '../includes/footer.php'; ?>
