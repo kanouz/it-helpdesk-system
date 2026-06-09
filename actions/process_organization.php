@@ -21,6 +21,10 @@ if (isset($_POST['add_department'])) {
         try {
             $stmt = $pdo->prepare("INSERT INTO departments (name) VALUES (?)");
             $stmt->execute([$name]);
+            
+            $new_id = $pdo->lastInsertId();
+            logAction($pdo, $_SESSION['user_id'], 'CREATE', 'Department', $new_id, "Added department: $name");
+            
             header("Location: ../pages/organization.php?success=Department added successfully.");
         } catch (PDOException $e) {
             header("Location: ../pages/organization.php?error=Failed to add department.");

@@ -68,6 +68,7 @@ try {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/dashboard.css">
+    <style>body { font-size: 0.85rem; }</style>
 </head>
 <body class="bg-light">
 
@@ -121,6 +122,7 @@ try {
                             </div>
                             
                             <form action="../actions/handle_tickets.php" method="POST">
+                                <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                                 <input type="hidden" name="ticket_id" value="<?php echo $ticket['id']; ?>">
                                 <input type="hidden" name="action" value="close_with_review">
                                 
@@ -183,6 +185,7 @@ try {
                             <!-- Form to add comment (Admin & Technician) -->
                             <?php if ($role_id == 1 || $role_id == 2): ?>
                             <form action="../actions/handle_tickets.php" method="POST" class="mb-4 bg-light p-3 rounded-3 border">
+                                <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                                 <input type="hidden" name="ticket_id" value="<?php echo $ticket_id; ?>">
                                 
                                 <div class="row g-2 mb-2">
@@ -399,6 +402,7 @@ function toggleManualSupplier(val) {
     <div class="modal-dialog modal-dialog-centered">
         <form action="../actions/handle_tickets.php" method="POST" class="modal-content text-dark">
             <div class="modal-header">
+                <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                 <h6 class="modal-title fw-bold">Assign Ticket #<?php echo $ticket['id']; ?></h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
@@ -432,6 +436,7 @@ function toggleManualSupplier(val) {
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
+                <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                 <input type="hidden" name="ticket_id" value="<?php echo $ticket['id']; ?>">
                 <input type="hidden" name="action" value="edit_ticket">
                 <input type="hidden" name="back_url" value="../pages/view_ticket.php?id=<?php echo $ticket['id']; ?>">
@@ -480,6 +485,7 @@ function toggleManualSupplier(val) {
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
+                <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                 <input type="hidden" name="ticket_id" value="<?php echo $ticket['id']; ?>">
                 <div class="mb-3">
                     <label for="resolution_note" class="form-label small fw-bold">Resolution Notes</label>

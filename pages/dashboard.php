@@ -202,6 +202,12 @@ $first_name    = htmlspecialchars(explode(' ', trim($user_name))[0]);
     <link rel="stylesheet" href="../assets/css/dashboardd.css">
     <link rel="stylesheet" href="../assets/css/dashboard.css">
     <link rel="stylesheet" href="../assets/css/print.css" media="print">
+    <style>
+        body { font-size: 0.85rem; }
+        .kpi-card { padding: 1rem; }
+        .kpi-value { font-size: 1.5rem; }
+        .chart-card { padding: 1rem; }
+    </style>
 </head>
 <body>
 

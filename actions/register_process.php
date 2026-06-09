@@ -3,6 +3,11 @@ session_start();
 require_once '../config/db.php';
 
 if (isset($_POST['register_btn'])) {
+    // Verify CSRF Token
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
+
     // 1. جمع البيانات
     $name = htmlspecialchars($_POST['name']);
     $username = htmlspecialchars($_POST['username']);
@@ -44,7 +49,7 @@ if (isset($_POST['register_btn'])) {
             $email, 
             $hashed_password, 
             $dept, 
-            2, // role_id (User)
+            3, // role_id (Employee)
             1, // is_active
             'default_avatar.png'
         ];

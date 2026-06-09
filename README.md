@@ -23,17 +23,24 @@ A professional web-based application designed to streamline IT support operation
 
 ## 📸 Screenshots
 
-#### Main Dashboard (Admin)
-
-![Dashboard Overview](assets/screenshots/dashboard.png)
-
-#### Ticket Management
-
-![Tickets List](assets/screenshots/tickets.png)
-
-#### Asset Inventory
-
-![Asset Inventory](assets/screenshots/assets.png)
+<table border="0">
+  <tr>
+    <td><img src="assets/screenshots/dashboard.png" width="100%" alt="Admin Dashboard"><br><sub><b>Main Dashboard:</b> Real-time analytics & KPIs</sub></td>
+    <td><img src="assets/screenshots/login_page.png" width="100%" alt="Login Page"><br><sub><b>Auth System:</b> Secure login with CSRF protection</sub></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/tickets.png" width="100%" alt="Tickets List"><br><sub><b>Ticket Center:</b> Role-based ticket management</sub></td>
+    <td><img src="assets/screenshots/ticket_details.png" width="100%" alt="Ticket Timeline"><br><sub><b>Timeline:</b> Full communication & maintenance log</sub></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/assets.png" width="100%" alt="Asset Inventory"><br><sub><b>Asset Tracking:</b> Hardware lifecycle & warranty tracking</sub></td>
+    <td><img src="assets/screenshots/consumables.png" width="100%" alt="Consumables stock"><br><sub><b>Inventory:</b> Real-time consumable stock alerts</sub></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/audit_logs.png" width="100%" alt="Audit Logs"><br><sub><b>Security:</b> Full administrative audit trail</sub></td>
+    <td><img src="assets/screenshots/pdf_report.png" width="100%" alt="PDF Export"><br><sub><b>Reporting:</b> Professional PDF export for operations</sub></td>
+  </tr>
+</table>
 
 ---
 

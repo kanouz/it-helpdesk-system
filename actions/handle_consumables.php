@@ -4,6 +4,11 @@ require_once '../config/db.php';
 
 // 1. إضافة سجل جديد (Add New Article)
 if (isset($_POST['add_new'])) {
+    // CSRF Verification
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
+
     $name = htmlspecialchars($_POST['name']);
     $qty = (int)$_POST['quantity'];
     $min = (int)$_POST['min_threshold'];
@@ -18,6 +23,11 @@ if (isset($_POST['add_new'])) {
 
 // 3. Modify Existing Item (Fix Mistakes)
 if (isset($_POST['edit_item'])) {
+    // CSRF Verification
+    if (!isset($_POST['csrf_token']) || $_POST['csrf_token'] !== $_SESSION['csrf_token']) {
+        die("CSRF Token validation failed.");
+    }
+
     $id = (int)$_POST['consumable_id'];
     $name = htmlspecialchars($_POST['name']);
     $qty = (int)$_POST['quantity'];

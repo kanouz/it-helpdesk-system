@@ -32,6 +32,8 @@ if (isset($_POST['add_user'])) {
     
     $stmt = $pdo->prepare("INSERT INTO users (name, email, password, role_id) VALUES (?, ?, ?, ?)");
     if ($stmt->execute([$name, $email, $password_hashed, $role_id])) {
+        $new_user_id = $pdo->lastInsertId();
+        logAction($pdo, $_SESSION['user_id'], 'CREATE', 'User', $new_user_id, "Created new user: $email");
         header("Location: users.php?success=User added successfully");
     } else {
         header("Location: users.php?error=Something went wrong");
@@ -51,6 +53,7 @@ if (isset($_GET['delete_id'])) {
     $stmt = $pdo->prepare("DELETE FROM users WHERE id = ?");
     $stmt->execute([$id]);
     
+    logAction($pdo, $_SESSION['user_id'], 'DELETE', 'User', $id, "Deleted user ID: $id");
     header("Location: users.php?success=User deleted");
     exit();
 }

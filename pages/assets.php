@@ -64,6 +64,7 @@ try {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/dashboard.css">
     <style>
+        body { font-size: 0.85rem; }
         .status-pill { font-size: 0.75rem; padding: 0.3rem 0.8rem; border-radius: 50px; }
         .stock-alert { border-left: 4px solid #dc3545; background-color: #fff5f5; }
     </style>
@@ -163,7 +164,7 @@ try {
                             <tr class="<?php echo $is_low_stock ? 'stock-alert' : ''; ?>">
                                 <td class="ps-4">
                                     <div class="fw-bold text-dark"><?php echo htmlspecialchars($asset['name']); ?></div>
-r a page precedent n'a pas fixer                                     <div class="small text-muted">SN: <?php echo htmlspecialchars($asset['serial_number']); ?></div>
+                                    <div class="small text-muted">SN: <?php echo htmlspecialchars($asset['serial_number']); ?></div>
                                 </td>
                                 <td><span class="badge bg-light text-primary border"><?php echo htmlspecialchars($asset['type_name']); ?></span></td>
                                 <td>

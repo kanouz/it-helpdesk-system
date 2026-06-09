@@ -96,7 +96,7 @@ if (isset($_SESSION['user_id'])) {
                 <?php echo isset($_COOKIE['user_email']) ? 'checked' : ''; ?>>
                 <label class="form-check-label small text-muted" for="rememberMe">Remember me</label>
             </div>
-            <a href="forgot_password.php" class="forgot-password">Forgot Password?</a>
+            <!-- <a href="forgot_password.php" class="forgot-password">Forgot Password?</a> -->
         </div>
 
         <button type="submit" name="login_btn" class="btn btn-primary w-100 btn-login shadow-sm">
