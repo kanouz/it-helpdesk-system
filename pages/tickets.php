@@ -13,7 +13,10 @@ if ($role_id == 1) {
 }
 
 // Default filter
-$status_filter = $_GET['filter'] ?? 'open_pending'; 
+$status_filter = $_GET['filter'] ?? 'open_pending';
+$priority_filter = $_GET['priority'] ?? '';
+$category_filter = trim($_GET['category'] ?? '');
+$scope_filter = $_GET['scope'] ?? '';
 
 // منطق جلب التذاكر على حسب الرتبة
 try {
@@ -21,46 +24,53 @@ try {
                  FROM tickets t 
                  JOIN users u ON t.created_by = u.id 
                  LEFT JOIN users tech ON t.assigned_to = tech.id";
-    $sql_where = "";
+    $conditions = [];
     $params = [];
 
-    if ($role_id == 1) { 
-        if ($status_filter == 'open_pending') {
-            $sql_where = " WHERE t.status IN ('open', 'pending')";
-        } elseif ($status_filter == 'resolved') {
-            $sql_where = " WHERE t.status = 'resolved'";
-        } elseif ($status_filter == 'closed') {
-            $sql_where = " WHERE t.status = 'closed'";
-        }
-        // If 'all', no additional WHERE clause for status
-        $stmt = $pdo->query($sql_base . $sql_where . " ORDER BY t.created_at DESC");
+    if ($role_id == 2 && $status_filter === 'unassigned') {
+        // Technicians can claim any unassigned support ticket.
+    } elseif ($role_id == 2 && $scope_filter === 'assigned') {
+        $conditions[] = 't.assigned_to = ?';
+        $params[] = $user_id;
     } elseif ($role_id == 2) {
-        $sql_where_tech = " WHERE (t.assigned_to = ? OR t.created_by = ?)";
-        $params_tech = [$user_id, $user_id];
-
-        if ($status_filter == 'open_pending') {
-            $sql_where_tech .= " AND t.status IN ('open', 'pending')";
-        } elseif ($status_filter == 'resolved') {
-            $sql_where_tech .= " AND t.status = 'resolved'";
-        } elseif ($status_filter == 'closed') {
-            $sql_where_tech .= " AND t.status = 'closed'";
-        }
-        $stmt = $pdo->prepare($sql_base . $sql_where_tech . " ORDER BY t.created_at DESC");
-        $stmt->execute($params_tech);
-    } else {
-        $sql_where_emp = " WHERE t.created_by = ?";
-        $params_emp = [$user_id];
-
-        if ($status_filter == 'open_pending') {
-            $sql_where_emp .= " AND t.status IN ('open', 'pending')";
-        } elseif ($status_filter == 'resolved') {
-            $sql_where_emp .= " AND t.status = 'resolved'";
-        } elseif ($status_filter == 'closed') {
-            $sql_where_emp .= " AND t.status = 'closed'";
-        }
-        $stmt = $pdo->prepare($sql_base . $sql_where_emp . " ORDER BY t.created_at DESC");
-        $stmt->execute($params_emp);
+        $conditions[] = '(t.assigned_to = ? OR t.created_by = ?)';
+        $params[] = $user_id;
+        $params[] = $user_id;
+    } elseif ($role_id != 1) {
+        $conditions[] = 't.created_by = ?';
+        $params[] = $user_id;
     }
+
+    if ($status_filter === 'open_pending') {
+        $conditions[] = "t.status IN ('open', 'pending')";
+    } elseif ($status_filter === 'resolved') {
+        $conditions[] = "t.status IN ('resolved', 'awaiting_feedback')";
+    } elseif ($status_filter === 'awaiting_feedback') {
+        $conditions[] = "t.status = 'awaiting_feedback'";
+    } elseif ($status_filter === 'closed') {
+        $conditions[] = "t.status = 'closed'";
+    } elseif ($status_filter === 'unassigned') {
+        $conditions[] = "t.assigned_to IS NULL AND t.status IN ('open', 'pending')";
+    } elseif ($status_filter === 'overdue') {
+        $conditions[] = "t.status IN ('open', 'pending') AND t.created_at <= DATE_SUB(NOW(), INTERVAL 3 DAY)";
+    }
+
+    $allowedPriorities = ['low', 'medium', 'high', 'urgent'];
+    if (in_array($priority_filter, $allowedPriorities, true)) {
+        $conditions[] = 't.priority = ?';
+        $params[] = $priority_filter;
+    } else {
+        $priority_filter = '';
+    }
+
+    if ($category_filter !== '') {
+        $conditions[] = 't.category = ?';
+        $params[] = $category_filter;
+    }
+
+    $sql_where = $conditions ? ' WHERE ' . implode(' AND ', $conditions) : '';
+    $stmt = $pdo->prepare($sql_base . $sql_where . ' ORDER BY t.created_at DESC');
+    $stmt->execute($params);
     $tickets = $stmt->fetchAll();
 } catch (PDOException $e) {
     die("Error: " . $e->getMessage());
@@ -104,8 +114,11 @@ try {
                         <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="statusFilterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                             Show: <?php 
                                 if ($status_filter == 'open_pending') echo 'Open & Pending';
-                                elseif ($status_filter == 'resolved') echo 'Resolved';
+                                elseif ($status_filter == 'resolved') echo 'Resolved / Awaiting Review';
+                                elseif ($status_filter == 'awaiting_feedback') echo 'Awaiting Your Review';
                                 elseif ($status_filter == 'closed') echo 'Closed';
+                                elseif ($status_filter == 'unassigned') echo 'Unassigned';
+                                elseif ($status_filter == 'overdue') echo 'Older Than 3 Days';
                                 else echo 'All Tickets';
                             ?>
                         </button>
@@ -113,7 +126,14 @@ try {
                             <li><a class="dropdown-item <?php echo ($status_filter == 'all') ? 'active' : ''; ?>" href="tickets.php?filter=all">All Tickets</a></li>
                             <li><a class="dropdown-item <?php echo ($status_filter == 'open_pending') ? 'active' : ''; ?>" href="tickets.php?filter=open_pending">Open & Pending</a></li>
                             <li><a class="dropdown-item <?php echo ($status_filter == 'resolved') ? 'active' : ''; ?>" href="tickets.php?filter=resolved">Resolved</a></li>
+                            <?php if ($role_id == 3): ?>
+                            <li><a class="dropdown-item <?php echo ($status_filter == 'awaiting_feedback') ? 'active' : ''; ?>" href="tickets.php?filter=awaiting_feedback">Awaiting Your Review</a></li>
+                            <?php endif; ?>
                             <li><a class="dropdown-item <?php echo ($status_filter == 'closed') ? 'active' : ''; ?>" href="tickets.php?filter=closed">Closed</a></li>
+                            <?php if ($role_id == 1 || $role_id == 2): ?>
+                            <li><a class="dropdown-item <?php echo ($status_filter == 'unassigned') ? 'active' : ''; ?>" href="tickets.php?filter=unassigned">Unassigned</a></li>
+                            <?php endif; ?>
+                            <li><a class="dropdown-item <?php echo ($status_filter == 'overdue') ? 'active' : ''; ?>" href="tickets.php?filter=overdue<?php echo $role_id == 2 ? '&amp;scope=assigned' : ''; ?>">Active for More Than 3 Days</a></li>
                         </ul>
                     </div>
                     <a href="create_ticket.php" class="btn btn-primary shadow-sm rounded-3">
@@ -169,13 +189,13 @@ try {
         </td>
         <td>
             <?php
-            $s_map = ['open' => 'status-open', 'pending' => 'status-pending', 'resolved' => 'status-resolved', 'closed' => 'status-closed'];
+            $s_map = ['open' => 'status-open', 'pending' => 'status-pending', 'awaiting_feedback' => 'status-resolved', 'resolved' => 'status-resolved', 'closed' => 'status-closed'];
             $current_class = $s_map[$ticket['status']] ?? 'status-closed';
             ?>
             <span class="status-badge <?php echo $current_class; ?>">
                 <i class="fas fa-circle me-1" style="font-size: 6px;"></i>
                 <?php 
-                if ($ticket['status'] == 'resolved' && $ticket['created_by'] == $user_id) {
+                if ($ticket['status'] == 'awaiting_feedback' && $ticket['created_by'] == $user_id) {
                     echo "Awaiting Review";
                 } else {
                     echo ucfirst($ticket['status']);
@@ -236,6 +256,7 @@ try {
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body p-4 text-start">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                         <input type="hidden" name="ticket_id" value="<?php echo $ticket['id']; ?>">
                         <div class="mb-3">
                             <label for="tech_select_<?php echo $ticket['id']; ?>" class="form-label small fw-bold">Select Technician</label>
@@ -274,7 +295,8 @@ try {
                     </div>
                     <div class="modal-body p-4 text-start">
                         <input type="hidden" name="ticket_id" value="<?php echo $ticket['id']; ?>">
-                        <div class="mb-3">
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+                            <div class="mb-3">
                             <label for="res_note_<?php echo $ticket['id']; ?>" class="form-label small fw-bold">Resolution Notes</label>
                             <textarea id="res_note_<?php echo $ticket['id']; ?>" name="resolution_note" class="form-control" rows="3" placeholder="How was this fixed?" required></textarea>
                         </div>

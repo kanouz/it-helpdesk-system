@@ -18,28 +18,59 @@ try {
 }
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+        http_response_code(403);
+        exit('Invalid request. Please go back and try again.');
+    }
+
     $title = htmlspecialchars(trim($_POST['title']));
-    $category = htmlspecialchars(trim($_POST['category']));
-    $priority = htmlspecialchars(trim($_POST['priority']));
+    $category = trim($_POST['category']);
+    $priority = trim($_POST['priority']);
     $description = htmlspecialchars(trim($_POST['description']));
     $asset_id = !empty($_POST['asset_id']) ? (int)$_POST['asset_id'] : null;
+
+    $allowedCategories = ['Hardware', 'Software', 'Network', 'Access Request', 'Data Correction', 'Other'];
+    $allowedPriorities = ['low', 'medium', 'high', 'urgent'];
+    if ($title === '' || $description === '' || !in_array($category, $allowedCategories, true) || !in_array($priority, $allowedPriorities, true)) {
+        $error = 'Invalid ticket data.';
+    }
     
     // Handle File Upload
     $attachment = null;
-    if (!empty($_FILES['attachment']['name'])) {
+    if (empty($error) && isset($_FILES['attachment']) && $_FILES['attachment']['error'] !== UPLOAD_ERR_NO_FILE) {
+        if ($_FILES['attachment']['error'] !== UPLOAD_ERR_OK || $_FILES['attachment']['size'] > 5 * 1024 * 1024) {
+            $error = 'Attachment upload failed or exceeds the 5 MB limit.';
+        }
+
+        $allowedFiles = [
+            'application/pdf' => 'pdf',
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+        ];
+        if (empty($error)) {
+            $mimeType = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES['attachment']['tmp_name']);
+            if (!isset($allowedFiles[$mimeType])) {
+                $error = 'Only PDF, JPG, and PNG attachments are allowed.';
+            }
+        }
+
+        if (empty($error)) {
         $target_dir = "../assets/uploads/tickets/";
-        if (!is_dir($target_dir)) mkdir($target_dir, 0777, true);
+        if (!is_dir($target_dir) && !mkdir($target_dir, 0755, true)) {
+            $error = 'Unable to prepare the attachment directory.';
+        }
         
-        $file_extension = pathinfo($_FILES["attachment"]["name"], PATHINFO_EXTENSION);
-        $attachment = "ticket_" . time() . "_" . uniqid() . "." . $file_extension;
+        $attachment = "ticket_" . bin2hex(random_bytes(16)) . "." . $allowedFiles[$mimeType];
         $target_file = $target_dir . $attachment;
         
-        if (!move_uploaded_file($_FILES["attachment"]["tmp_name"], $target_file)) {
+        if (empty($error) && !move_uploaded_file($_FILES["attachment"]["tmp_name"], $target_file)) {
             $attachment = null;
+            $error = 'Unable to save the attachment.';
+        }
         }
     }
 
-    try {
+    if (empty($error)) try {
         $pdo->beginTransaction();
 
         // 1. تسجيل التذكرة في جدول tickets
@@ -100,6 +131,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 <p class="text-muted">Describe your technical issue and we will help you shortly.</p>
             </div>
 
+            <?php if (!empty($error)): ?>
+                <div class="alert alert-danger border-0 shadow-sm"><?php echo htmlspecialchars($error); ?></div>
+            <?php endif; ?>
+
             <div class="row">
                 <div class="col-lg-8">
                     <div class="card border-0 shadow-sm rounded-4 p-4">
@@ -154,7 +189,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
                             <div class="mb-4">
                                 <label for="attachment" class="form-label fw-bold">Attachment (Optional)</label>
-                                <input type="file" id="attachment" name="attachment" class="form-control bg-light border-0">
+                                <input type="file" id="attachment" name="attachment" class="form-control bg-light border-0" accept=".pdf,.jpg,.jpeg,.png">
+                                <div class="form-text">PDF, JPG, or PNG only — maximum 5 MB.</div>
                             </div>
 
                             <div class="text-end">

@@ -2,6 +2,11 @@
 session_start();
 require_once '../config/db.php';
 
+if (!isset($_SESSION['user_id']) || !in_array((int) ($_SESSION['role_id'] ?? 0), [1, 2], true)) {
+    http_response_code(403);
+    exit('Access denied.');
+}
+
 // 1. إضافة سجل جديد (Add New Article)
 if (isset($_POST['add_new'])) {
     // CSRF Verification
@@ -64,6 +69,9 @@ if (isset($_POST['quick_update'])) {
         $pdo->beginTransaction();
 
         // تحديد نوع العملية والقيمة النهائية للتغيير
+        if (!in_array($type, ['add', 'sub'], true) || $change < 1) {
+            throw new InvalidArgumentException('Invalid stock adjustment.');
+        }
         if ($type == 'sub') {
             $final_change = -$change;
             $action_type = 'Withdrawal';
@@ -73,9 +81,12 @@ if (isset($_POST['quick_update'])) {
         }
 
         // 1. تحديث الكمية في جدول consumables
-        $update_sql = "UPDATE consumables SET quantity = quantity + ? WHERE id = ?";
+        $update_sql = "UPDATE consumables SET quantity = quantity + ? WHERE id = ? AND quantity + ? >= 0";
         $stmt_update = $pdo->prepare($update_sql);
-        $stmt_update->execute([$final_change, $id]);
+        $stmt_update->execute([$final_change, $id, $final_change]);
+        if ($stmt_update->rowCount() !== 1) {
+            throw new RuntimeException('Insufficient stock or item not found.');
+        }
 
         // 2. تسجيل العملية في جدول consumable_logs
         $log_sql = "INSERT INTO consumable_logs (consumable_id, user_id, ticket_id, quantity_changed, action_type) 

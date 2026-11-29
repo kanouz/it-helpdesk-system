@@ -28,6 +28,8 @@ $total_assets          = 0;
 $deployed_assets       = 0;
 $in_repair_assets      = 0;
 $avg_rating            = 0;
+$overdue_tickets       = 0;
+$avg_resolution_hours  = 0;
 
 // Chart data arrays
 $asset_cat_labels  = []; $asset_cat_values  = [];
@@ -40,8 +42,8 @@ $recent_tickets = [];
 try {
     // ── Admin & Technician shared queries ─────────────────────
     if ($role_id == 1 || $role_id == 2) {
-        $total_users        = (int) $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
-        $unassigned_tickets = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE assigned_to IS NULL AND status = 'open'")->fetchColumn();
+        $total_users        = (int) $pdo->query("SELECT COUNT(*) FROM users WHERE is_active = 1")->fetchColumn();
+        $unassigned_tickets = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE assigned_to IS NULL AND status IN ('open', 'pending')")->fetchColumn();
         $total_assets       = (int) $pdo->query("SELECT COUNT(*) FROM assets")->fetchColumn();
         $deployed_assets    = (int) $pdo->query("SELECT COUNT(*) FROM assets WHERE status = 'Deployed'")->fetchColumn();
         $in_repair_assets   = (int) $pdo->query("SELECT COUNT(*) FROM assets WHERE status = 'In Repair'")->fetchColumn();
@@ -91,7 +93,7 @@ try {
             "SELECT
                 DATE_FORMAT(created_at, '%b %Y') as month_label,
                 COUNT(*) as total_opened,
-                SUM(CASE WHEN status IN ('resolved','closed') THEN 1 ELSE 0 END) as total_resolved
+                SUM(CASE WHEN status IN ('awaiting_feedback','closed') THEN 1 ELSE 0 END) as total_resolved
              FROM tickets
              WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
              GROUP BY DATE_FORMAT(created_at, '%Y-%m')
@@ -119,11 +121,14 @@ try {
 
     // ── Admin-only queries ────────────────────────────────────
     if ($role_id == 1) {
-        $open_tickets          = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE status = 'open'")->fetchColumn();
-        $urgent_tickets        = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE priority = 'urgent' AND status != 'closed'")->fetchColumn();
+        $open_tickets          = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE status IN ('open', 'pending')")->fetchColumn();
+        $urgent_tickets        = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE priority = 'urgent' AND status IN ('open', 'pending')")->fetchColumn();
         $resolved_tickets      = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE status IN ('resolved', 'awaiting_feedback')")->fetchColumn();
         $correction_requests   = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE category = 'Data Correction' AND status != 'closed'")->fetchColumn();
         $total_inventory_value = (float) ($pdo->query("SELECT COALESCE(SUM(purchase_cost), 0) FROM assets")->fetchColumn());
+        $overdue_tickets       = (int) $pdo->query("SELECT COUNT(*) FROM tickets WHERE status IN ('open', 'pending') AND created_at <= DATE_SUB(NOW(), INTERVAL 3 DAY)")->fetchColumn();
+        $avg_resolution_hours  = (float) $pdo->query("SELECT COALESCE(AVG(TIMESTAMPDIFF(MINUTE, created_at, resolved_at)) / 60, 0) FROM tickets WHERE resolved_at IS NOT NULL AND status IN ('awaiting_feedback', 'closed')")->fetchColumn();
+        $avg_resolution_hours  = round($avg_resolution_hours, 1);
         
         // CSAT Score Query
         $avg_rating = (float) $pdo->query("SELECT AVG(rating) FROM tickets WHERE rating IS NOT NULL")->fetchColumn();
@@ -138,15 +143,19 @@ try {
 
     // ── Technician-only queries ───────────────────────────────
     } elseif ($role_id == 2) {
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM tickets WHERE assigned_to = ? AND status NOT IN ('closed','resolved')");
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM tickets WHERE assigned_to = ? AND status IN ('open', 'pending')");
         $stmt->execute([$user_id]);
         $open_tickets = (int) $stmt->fetchColumn();
 
-        $stmt2 = $pdo->prepare("SELECT COUNT(*) FROM tickets WHERE assigned_to = ? AND priority = 'urgent' AND status != 'closed'");
+        $stmt2 = $pdo->prepare("SELECT COUNT(*) FROM tickets WHERE assigned_to = ? AND priority = 'urgent' AND status IN ('open', 'pending')");
         $stmt2->execute([$user_id]);
         $urgent_tickets = (int) $stmt2->fetchColumn();
 
-        $stmt3 = $pdo->prepare("SELECT COUNT(*) FROM tickets WHERE assigned_to = ? AND status = 'resolved'");
+        $stmt_overdue = $pdo->prepare("SELECT COUNT(*) FROM tickets WHERE assigned_to = ? AND status IN ('open', 'pending') AND created_at <= DATE_SUB(NOW(), INTERVAL 3 DAY)");
+        $stmt_overdue->execute([$user_id]);
+        $overdue_tickets = (int) $stmt_overdue->fetchColumn();
+
+        $stmt3 = $pdo->prepare("SELECT COUNT(*) FROM tickets WHERE assigned_to = ? AND status = 'awaiting_feedback'");
         $stmt3->execute([$user_id]);
         $resolved_tickets = (int) $stmt3->fetchColumn();
 
@@ -156,13 +165,17 @@ try {
 
     // ── Employee-only queries ─────────────────────────────────
     } else {
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM tickets WHERE created_by = ?");
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM tickets WHERE created_by = ? AND status IN ('open', 'pending')");
         $stmt->execute([$user_id]);
         $open_tickets = (int) $stmt->fetchColumn();
 
-        $stmt2 = $pdo->prepare("SELECT COUNT(*) FROM tickets WHERE created_by = ? AND status = 'resolved'");
+        $stmt2 = $pdo->prepare("SELECT COUNT(*) FROM tickets WHERE created_by = ? AND status = 'awaiting_feedback'");
         $stmt2->execute([$user_id]);
-        $urgent_tickets = (int) $stmt2->fetchColumn(); // repurposed as "resolved" for employees
+        $urgent_tickets = (int) $stmt2->fetchColumn();
+
+        $stmt_overdue = $pdo->prepare("SELECT COUNT(*) FROM tickets WHERE created_by = ? AND status IN ('open', 'pending') AND created_at <= DATE_SUB(NOW(), INTERVAL 3 DAY)");
+        $stmt_overdue->execute([$user_id]);
+        $overdue_tickets = (int) $stmt_overdue->fetchColumn();
 
         $stmt3 = $pdo->prepare("SELECT * FROM tickets WHERE created_by = ? ORDER BY created_at DESC LIMIT 5");
         $stmt3->execute([$user_id]);
@@ -214,7 +227,7 @@ include '../includes/header.php';
                             Good <?php echo $greeting_word; ?>, <?php echo $first_name; ?> 👋
                         </h1>
                     <?php else: ?>
-                        <h1 class="page-greeting d-print-none fw-bold">IT Operations Dashboard</h1>
+                                    <h1 class="page-greeting d-print-none fw-bold"><?php echo $role_id == 2 ? 'Technician Work Queue' : 'IT Operations Dashboard'; ?></h1>
                     <?php endif; ?>
                     <!-- Print-only title (hidden on screen) -->
                     <h1 class="d-none d-print-block fw-bold" style="font-size:1.25rem;color:#0f172a;margin:0;">
@@ -224,7 +237,7 @@ include '../includes/header.php';
                         </small>
                     </h1>
                     <p class="page-subtitle">
-                        Here's your IT operations overview for <?php echo date('l, F j, Y'); ?>.
+                        <?php echo $role_id == 2 ? 'Your assigned support workload for ' : 'IT operations overview for '; ?><?php echo date('l, F j, Y'); ?>.
                     </p>
                 </div>
                 <div class="page-header-right d-print-none">
@@ -245,24 +258,24 @@ include '../includes/header.php';
             <div class="kpi-grid">
 
                 <!-- Open Tickets -->
-                <a href="tickets.php?status=open" class="kpi-card kpi-blue">
+                <a href="tickets.php?filter=open_pending<?php echo $role_id == 2 ? '&amp;scope=assigned' : ''; ?>" class="kpi-card kpi-blue">
                     <div class="kpi-top">
                         <div class="kpi-icon-wrap"><i class="fas fa-folder-open"></i></div>
-                        <span class="kpi-trend kpi-trend-neu">Active</span>
+                        <span class="kpi-trend kpi-trend-neu"><?php echo $role_id == 2 ? 'Assigned' : 'Active'; ?></span>
                     </div>
                     <div class="kpi-value"><?php echo number_format($open_tickets); ?></div>
-                    <div class="kpi-label"><?php echo ($role_id == 3) ? 'My Open Tickets' : 'Open Tickets'; ?></div>
+                    <div class="kpi-label"><?php echo $role_id == 3 ? 'My Active Tickets' : ($role_id == 2 ? 'My Assigned Tickets' : 'Active Tickets'); ?></div>
                 </a>
 
                 <!-- Urgent Cases / Resolved (role-sensitive second card) -->
                 <?php if ($role_id == 3): ?>
-                <a href="tickets.php?status=resolved" class="kpi-card kpi-green">
+                <a href="tickets.php?filter=awaiting_feedback" class="kpi-card kpi-green">
                     <div class="kpi-top">
                         <div class="kpi-icon-wrap"><i class="fas fa-check-circle"></i></div>
-                        <span class="kpi-trend kpi-trend-up">↑ Good</span>
+                        <span class="kpi-trend kpi-trend-neu">Action needed</span>
                     </div>
                     <div class="kpi-value"><?php echo number_format($urgent_tickets); ?></div>
-                    <div class="kpi-label">Resolved (Waiting Approval)</div>
+                    <div class="kpi-label">Awaiting Your Review</div>
                 </a>
 
                 <!-- My Equipment Card — Personal inventory for the employee -->
@@ -274,8 +287,20 @@ include '../includes/header.php';
                     <div class="kpi-value"><?php echo number_format($total_assets); ?></div>
                     <div class="kpi-label">My Equipment</div>
                 </a>
+                <a href="tickets.php?filter=overdue" class="kpi-card kpi-amber">
+                    <div class="kpi-top">
+                        <div class="kpi-icon-wrap"><i class="fas fa-hourglass-half"></i></div>
+                        <?php if ($overdue_tickets > 0): ?>
+                            <span class="kpi-trend kpi-trend-down">Follow up</span>
+                        <?php else: ?>
+                            <span class="kpi-trend kpi-trend-up">On track</span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="kpi-value"><?php echo number_format($overdue_tickets); ?></div>
+                    <div class="kpi-label">My Active Requests Older Than 3 Days</div>
+                </a>
                 <?php else: ?>
-                <a href="tickets.php?priority=urgent" class="kpi-card kpi-red">
+                <a href="tickets.php?filter=open_pending&amp;priority=urgent<?php echo $role_id == 2 ? '&amp;scope=assigned' : ''; ?>" class="kpi-card kpi-red">
                     <div class="kpi-top">
                         <div class="kpi-icon-wrap"><i class="fas fa-fire-alt"></i></div>
                         <?php if ($urgent_tickets > 0): ?>
@@ -287,6 +312,20 @@ include '../includes/header.php';
                     <div class="kpi-value"><?php echo number_format($urgent_tickets); ?></div>
                     <div class="kpi-label">Urgent Cases</div>
                 </a>
+                <?php if ($role_id == 2): ?>
+                <a href="tickets.php?filter=overdue&amp;scope=assigned" class="kpi-card kpi-rose">
+                    <div class="kpi-top">
+                        <div class="kpi-icon-wrap"><i class="fas fa-clock"></i></div>
+                        <?php if ($overdue_tickets > 0): ?>
+                            <span class="kpi-trend kpi-trend-down">Needs attention</span>
+                        <?php else: ?>
+                            <span class="kpi-trend kpi-trend-up">On track</span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="kpi-value"><?php echo number_format($overdue_tickets); ?></div>
+                    <div class="kpi-label">My Tickets Older Than 3 Days</div>
+                </a>
+                <?php endif; ?>
                 <?php endif; ?>
 
                 <?php if ($role_id == 1 || $role_id == 2): ?>
@@ -330,6 +369,7 @@ include '../includes/header.php';
                 </a>
 
                 <!-- Unassigned Tickets -->
+                <?php if ($role_id == 1): ?>
                 <a href="tickets.php?filter=unassigned" class="kpi-card kpi-rose">
                     <div class="kpi-top">
                         <div class="kpi-icon-wrap"><i class="fas fa-circle-question"></i></div>
@@ -342,6 +382,18 @@ include '../includes/header.php';
                     <div class="kpi-value"><?php echo number_format($unassigned_tickets); ?></div>
                     <div class="kpi-label">Unassigned Tickets</div>
                 </a>
+                <a href="tickets.php?filter=overdue" class="kpi-card kpi-red">
+                    <div class="kpi-top">
+                        <div class="kpi-icon-wrap"><i class="fas fa-clock"></i></div>
+                        <?php if ($overdue_tickets > 0): ?>
+                            <span class="kpi-trend kpi-trend-down">Needs attention</span>
+                        <?php else: ?>
+                            <span class="kpi-trend kpi-trend-up">On track</span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="kpi-value"><?php echo number_format($overdue_tickets); ?></div>
+                    <div class="kpi-label">Active Tickets Older Than 3 Days</div>
+                </a>
 
                 <!-- Total Users -->
                 <a href="users.php" class="kpi-card kpi-teal">
@@ -352,6 +404,7 @@ include '../includes/header.php';
                     <div class="kpi-value"><?php echo number_format($total_users); ?></div>
                     <div class="kpi-label">System Users</div>
                 </a>
+                <?php endif; ?>
 
                 <?php if ($role_id == 1): ?>
                 <!-- CSAT Score -->
@@ -370,7 +423,7 @@ include '../includes/header.php';
                 <?php if ($role_id == 1): ?>
 
                 <!-- Data Correction Requests -->
-                <a href="tickets.php?filter=all&category=Data+Correction" class="kpi-card kpi-slate">
+                <a href="tickets.php?filter=all&amp;category=<?php echo urlencode('Data Correction'); ?>" class="kpi-card kpi-slate">
                     <div class="kpi-top">
                         <div class="kpi-icon-wrap"><i class="fas fa-database"></i></div>
                         <?php if ($correction_requests > 0): ?>
@@ -380,8 +433,17 @@ include '../includes/header.php';
                         <?php endif; ?>
                     </div>
                     <div class="kpi-value"><?php echo number_format($correction_requests); ?></div>
-                    <div class="kpi-label">Correction Requests</div>
+                    <div class="kpi-label">Unclosed Correction Requests</div>
                 </a>
+
+                <div class="kpi-card kpi-sky kpi-card-static">
+                    <div class="kpi-top">
+                        <div class="kpi-icon-wrap"><i class="fas fa-stopwatch"></i></div>
+                        <span class="kpi-trend kpi-trend-neu">Resolved tickets</span>
+                    </div>
+                    <div class="kpi-value"><?php echo number_format($avg_resolution_hours, 1); ?> h</div>
+                    <div class="kpi-label">Average Time to Resolution</div>
+                </div>
 
                 <!-- Total Asset Value (non-link) -->
                 <div class="kpi-card kpi-green kpi-card-static">
@@ -397,8 +459,8 @@ include '../includes/header.php';
             </div><!-- /kpi-grid -->
 
 
-            <!-- ══ CHARTS (Admin & Technician only) ═══════════ -->
-            <?php if ($role_id == 1 || $role_id == 2): ?>
+            <!-- ══ GLOBAL ANALYTICS (Admin only) ══════════════ -->
+            <?php if ($role_id == 1): ?>
             <p class="section-label">Analytics &amp; Infrastructure Intelligence</p>
 
             <div class="row g-3 charts-section">
@@ -539,7 +601,7 @@ include '../includes/header.php';
                     </h5>
                     <div class="activity-card-actions">
                         <span class="live-pill"><span class="live-dot"></span>Live</span>
-                        <a href="tickets.php" class="view-all-link">View all →</a>
+                        <a href="tickets.php?filter=<?php echo $role_id == 2 ? 'open_pending&amp;scope=assigned' : 'all'; ?>" class="view-all-link">View all →</a>
                     </div>
                 </div>
 
@@ -572,6 +634,7 @@ include '../includes/header.php';
                                 $statusPill = match($ticket['status']) {
                                     'open'     => 'pill-open',
                                     'resolved' => 'pill-resolved',
+                                    'awaiting_feedback' => 'pill-resolved',
                                     'pending'  => 'pill-pending',
                                     'closed'   => 'pill-closed',
                                     default    => 'pill-closed',
@@ -604,7 +667,7 @@ include '../includes/header.php';
                                 <td>
                                     <span class="pill <?php echo $statusPill; ?>">
                                         <span class="pill-dot"></span>
-                                        <?php echo ucfirst(htmlspecialchars($ticket['status'])); ?>
+                                        <?php echo $ticket['status'] === 'awaiting_feedback' ? 'Awaiting Feedback' : ucfirst(htmlspecialchars($ticket['status'])); ?>
                                     </span>
                                 </td>
                                 <td class="ticket-date">

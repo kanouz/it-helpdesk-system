@@ -55,6 +55,12 @@ $role_id = $_SESSION['role_id'] ?? 3;
             <?php endif; ?>
         </li>
 
+        <li class="nav-item mt-3">
+            <a href="ai_assistant.php" class="nav-link <?php echo $current_page == 'ai_assistant.php' ? 'active' : ''; ?>">
+                <i class="fas fa-robot me-2"></i> AI Assistant
+            </a>
+        </li>
+
         <!-- 4. QUICK REQUESTS (Employee Only) -->
         <?php if($role_id == 3): ?>
         <li class="nav-item mt-3">

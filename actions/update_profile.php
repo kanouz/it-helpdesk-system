@@ -3,6 +3,10 @@ session_start();
 require_once '../config/db.php';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_SESSION['user_id'])) {
+    if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+        http_response_code(403);
+        exit('Invalid request.');
+    }
     $user_id = $_SESSION['user_id'];
     $name = htmlspecialchars($_POST['name']);
     $email = htmlspecialchars($_POST['email']);
@@ -13,12 +17,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_SESSION['user_id'])) {
 
     // 1. التعامل مع الصورة
     if (isset($_FILES['profile_image']) && $_FILES['profile_image']['error'] == 0) {
-        $allowed = ['jpg', 'jpeg', 'png', 'gif'];
-        $filename = $_FILES['profile_image']['name'];
-        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+        $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png'];
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES['profile_image']['tmp_name']);
 
-        if (in_array($ext, $allowed)) {
-            $image_name = "user_" . $user_id . "_" . time() . "." . $ext;
+        if ($_FILES['profile_image']['size'] <= 2 * 1024 * 1024 && isset($allowed[$mime])) {
+            $image_name = "user_" . $user_id . "_" . bin2hex(random_bytes(8)) . "." . $allowed[$mime];
             $target = "../assets/uploads/" . $image_name;
 
             if (move_uploaded_file($_FILES['profile_image']['tmp_name'], $target)) {
@@ -33,6 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_SESSION['user_id'])) {
             } else {
                 $upload_ok = false;
             }
+        } else {
+            $upload_ok = false;
         }
     }
 

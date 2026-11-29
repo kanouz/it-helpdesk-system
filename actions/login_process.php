@@ -20,7 +20,7 @@ if (isset($_POST['login_btn'])) {
 
         // 2. Verify ila l-user kayn w l-password s7i7
         if ($user && password_verify($password, $user['password'])) {
-            
+            session_regenerate_id(true);
             // 3. Stocker l-data f Session
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['user_name'] = $user['name'];

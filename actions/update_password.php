@@ -3,6 +3,10 @@ session_start();
 require_once '../config/db.php';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_SESSION['user_id'])) {
+    if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+        http_response_code(403);
+        exit('Invalid request.');
+    }
     $user_id = $_SESSION['user_id'];
     $current_password = $_POST['current_password'];
     $new_password = $_POST['new_password'];

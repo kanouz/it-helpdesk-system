@@ -106,7 +106,8 @@ $profilePic = !empty($userData['profile_image']) && file_exists("../assets/uploa
                                         <div class="row g-3">
                                             <div class="col-md-12 mb-3">
                                                 <label for="profile_image" class="form-label small fw-bold text-muted">Update Profile Image</label>
-                                                <input type="file" id="profile_image" name="profile_image" class="form-control bg-light border-0">
+                                                <input type="file" id="profile_image" name="profile_image" class="form-control bg-light border-0" accept=".jpg,.jpeg,.png">
+                                                <div class="form-text">JPG or PNG only — maximum 2 MB.</div>
                                             </div>
                                             <div class="col-md-6">
                                                 <label for="full_name" class="form-label small fw-bold">Full Name</label>

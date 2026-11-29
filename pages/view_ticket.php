@@ -79,6 +79,16 @@ try {
         <?php include '../includes/navbar.php'; ?>
 
         <div class="p-4">
+            <?php if (($_GET['msg'] ?? '') === 'resolved_with_note'): ?>
+                <div class="alert alert-success border-0 shadow-sm" role="status">
+                    Resolution saved. The ticket is now awaiting the employee's feedback.
+                </div>
+            <?php elseif (($_GET['error'] ?? '') === 'resolve_failed'): ?>
+                <div class="alert alert-danger border-0 shadow-sm" role="alert">
+                    The resolution could not be saved. Please try again or contact the administrator.
+                </div>
+            <?php endif; ?>
+
             <div class="mb-4 d-flex justify-content-between align-items-start">
                 <div>
                     <a href="tickets.php" class="btn btn-sm btn-outline-secondary mb-3">
@@ -312,11 +322,9 @@ try {
                             <?php endif; ?>
                             
                             <?php if ($ticket['status'] !== 'awaiting_feedback' && $ticket['status'] !== 'closed'): ?>
-                                <a href="../actions/handle_tickets.php?action=update_status&id=<?php echo $ticket['id']; ?>&status=resolved" 
-                                   class="btn btn-success btn-sm fw-bold shadow-sm"
-                                   onclick="return confirm('Are you sure you want to mark this ticket as resolved?')">
+                                <button type="button" class="btn btn-success btn-sm fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#resolveTicketModal">
                                     <i class="fas fa-check me-2"></i>Mark as Resolved
-                                </a>
+                                </button>
 
                                 <?php if (($role_id == 1 || $ticket['assigned_to'] == $user_id) && $ticket['status'] == 'open'): ?>
                                 <!-- Manual Set to Pending / Start Working -->

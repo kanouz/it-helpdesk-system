@@ -1,5 +1,7 @@
 # Core
 /config/db.php
+/.env
+/.env.*
 
 # Uploads (on ne veut pas les images de test sur GitHub)
 /assets/uploads/tickets/*
