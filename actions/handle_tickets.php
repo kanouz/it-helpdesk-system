@@ -59,7 +59,22 @@ if (isset($_POST['action']) && $_POST['action'] == 'close_with_review' && $_SESS
     // Ensure only creator can review and close their own ticket
     if ($stmt = $pdo->prepare("UPDATE tickets SET status = 'closed', rating = ?, closure_notes = ? WHERE id = ? AND created_by = ?")) {
         $stmt->execute([$rating, $notes, $ticket_id, $user_id]);
-        logAction($pdo, $user_id, 'UPDATE', 'Ticket', $ticket_id, "User closed ticket #$ticket_id with rating: $rating, feedback: $notes");
+        if ($stmt->rowCount() === 1) {
+            logAction($pdo, $user_id, 'UPDATE', 'Ticket', $ticket_id, "User closed ticket #$ticket_id with rating: $rating, feedback: $notes");
+
+            $ticketInfo = $pdo->prepare('SELECT assigned_to, title FROM tickets WHERE id = ?');
+            $ticketInfo->execute([$ticket_id]);
+            $ticketInfoRow = $ticketInfo->fetch();
+
+            if (!empty($ticketInfoRow['assigned_to'])) {
+                $notif = $pdo->prepare("INSERT INTO notifications (user_id, message, type, link) VALUES (?, ?, 'ticket_update', ?)");
+                $notif->execute([
+                    (int)$ticketInfoRow['assigned_to'],
+                    "Ticket #$ticket_id was closed with a $rating/5 rating: " . (string)$ticketInfoRow['title'],
+                    "view_ticket.php?id=" . $ticket_id
+                ]);
+            }
+        }
     }
 
     header("Location: ../pages/view_ticket.php?id=$ticket_id&msg=ticket_closed");
@@ -89,6 +104,13 @@ if (isset($_POST['submit_assign'])) {
     if ($stmt = $pdo->prepare("UPDATE tickets SET assigned_to = ?, status = 'pending' WHERE id = ?")) {
         $stmt->execute([$tech_id, $ticket_id]);
         logAction($pdo, $_SESSION['user_id'], 'UPDATE', 'Ticket', $ticket_id, "Assigned ticket #$ticket_id to Technician ID: $tech_id");
+
+        $notif = $pdo->prepare("INSERT INTO notifications (user_id, message, type, link) VALUES (?, ?, 'ticket_update', ?)");
+        $notif->execute([
+            $tech_id,
+            "Ticket #$ticket_id has been assigned to you: " . (string)$pdo->query("SELECT title FROM tickets WHERE id = " . (int)$ticket_id)->fetchColumn(),
+            "view_ticket.php?id=" . $ticket_id
+        ]);
     }
     header("Location: ../pages/tickets.php?msg=assigned");
     exit();
@@ -114,6 +136,15 @@ if (isset($_GET['action']) && $_GET['action'] == 'assign_to_me' && isset($_GET['
             $stmt = $pdo->prepare("UPDATE tickets SET assigned_to = ?, status = 'pending' WHERE id = ?");
             $stmt->execute([$tech_id, $ticket_id]);
             logAction($pdo, $_SESSION['user_id'], 'UPDATE', 'Ticket', $ticket_id, "Technician assigned ticket #$ticket_id to themselves.");
+
+            $ticket_title = $pdo->query("SELECT title FROM tickets WHERE id = " . (int)$ticket_id)->fetchColumn();
+            $notif = $pdo->prepare("INSERT INTO notifications (user_id, message, type, link) VALUES (?, ?, 'ticket_update', ?)");
+            $notif->execute([
+                $tech_id,
+                "You claimed ticket #$ticket_id: " . (string)$ticket_title,
+                "view_ticket.php?id=" . $ticket_id
+            ]);
+
             $back = $_SERVER['HTTP_REFERER'] ?? "../pages/view_ticket.php?id=$ticket_id";
             header("Location: " . $back . "&msg=assigned_to_you");
         } else {

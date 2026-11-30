@@ -66,22 +66,42 @@ if (isset($_POST['add_asset'])) {
 
 // Handle Asset Update
 if (isset($_POST['update_asset'])) {
-    $asset_id = $_POST['asset_id'];
+    if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+        http_response_code(403);
+        exit('Invalid request. Please refresh the page and try again.');
+    }
+
+    $asset_id = (int)$_POST['asset_id'];
     $name = htmlspecialchars(trim($_POST['name']));
     $model_number = htmlspecialchars(trim($_POST['model_number']));
     $serial_number = htmlspecialchars(trim($_POST['serial_number']));
-    $asset_type_id = $_POST['asset_type_id'];
+    $asset_type_id = (int)$_POST['asset_type_id'];
     $quantity = (int)$_POST['quantity'];
-    $status = $_POST['status'];
-    $assigned_to = !empty($_POST['assigned_to']) ? $_POST['assigned_to'] : null;
-    $location_id = !empty($_POST['location_id']) ? $_POST['location_id'] : null;
-    $supplier_id = !empty($_POST['supplier_id']) ? $_POST['supplier_id'] : null;
-    
+    $status = trim($_POST['status']);
+    $assigned_to = !empty($_POST['assigned_to']) ? (int)$_POST['assigned_to'] : null;
+    $location_id = !empty($_POST['location_id']) ? (int)$_POST['location_id'] : null;
+    $supplier_id = !empty($_POST['supplier_id']) ? (int)$_POST['supplier_id'] : null;
+
+    $allowedStatuses = ['Available', 'Deployed', 'In Repair', 'Broken', 'active', 'maintenance'];
+    if ($name === '' || $quantity < 0 || !in_array($status, $allowedStatuses, true)) {
+        header('Location: ../pages/assets.php?error=Invalid asset data');
+        exit();
+    }
+
     $purchase_cost = !empty($_POST['purchase_cost']) ? (float)$_POST['purchase_cost'] : 0.00;
     $purchase_date = !empty($_POST['purchase_date']) ? $_POST['purchase_date'] : null;
     $warranty_expiry = !empty($_POST['warranty_expiry']) ? $_POST['warranty_expiry'] : null;
 
     try {
+        if ($serial_number !== '') {
+            $duplicate = $pdo->prepare('SELECT id FROM assets WHERE serial_number = ? AND id != ? LIMIT 1');
+            $duplicate->execute([$serial_number, $asset_id]);
+            if ($duplicate->fetch()) {
+                header('Location: ../pages/assets.php?error=Serial number already exists');
+                exit();
+            }
+        }
+
         $sql = "UPDATE assets SET 
                     name = ?, 
                     model_number = ?, 
@@ -96,19 +116,20 @@ if (isset($_POST['update_asset'])) {
                     purchase_date = ?,
                     warranty_expiry = ?
                 WHERE id = ?";
-        
+
         $stmt = $pdo->prepare($sql);
         $stmt->execute([
-            $name, $model_number, $serial_number, $asset_type_id, 
+            $name, $model_number, $serial_number, $asset_type_id,
             $quantity, $status, $assigned_to, $location_id,
             $supplier_id, $purchase_cost, $purchase_date, $warranty_expiry, $asset_id
         ]);
 
         logAction($pdo, $_SESSION['user_id'], 'UPDATE', 'Asset', $asset_id, "Updated asset: $name (SN: $serial_number). Status: $status, Assigned to: " . ($assigned_to ?: 'None'));
 
-        header("Location: ../pages/assets.php?success=Asset updated successfully");
+        header('Location: ../pages/assets.php?success=Asset updated successfully');
     } catch (PDOException $e) {
-        header("Location: ../pages/assets.php?error=" . urlencode($e->getMessage()));
+        error_log('Asset update failed for asset #' . $asset_id . ': ' . $e->getMessage());
+        header('Location: ../pages/assets.php?error=Asset update failed');
     }
     exit();
 }

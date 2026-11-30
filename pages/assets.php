@@ -198,6 +198,7 @@ include '../includes/header.php';
 <div class="modal fade" id="editAssetModal<?php echo $asset['id']; ?>" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered">
         <form action="../actions/process_asset.php" method="POST" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
             <input type="hidden" name="asset_id" value="<?php echo $asset['id']; ?>">
             <div class="modal-header border-0 bg-dark text-white py-3">
                 <div class="d-flex align-items-center">

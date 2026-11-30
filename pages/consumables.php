@@ -106,11 +106,11 @@ $items = $pdo->query($sql)->fetchAll();
                                         <form action="../actions/handle_consumables.php" method="POST" class="d-flex gap-2 align-items-center">
                                             <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
                                             <input type="hidden" name="consumable_id" value="<?php echo $item['id']; ?>">
-                                            
+                                            <input type="hidden" name="quick_update" value="1">
                                             <div class="input-group input-group-sm bg-light rounded-3 p-1" style="width: 140px; border: 1px solid #eee;">
-                                                <button name="type" value="sub" class="btn btn-link text-danger p-0 px-2 shadow-none"><i class="fas fa-minus"></i></button>
+                                                <button type="submit" name="type" value="sub" class="btn btn-link text-danger p-0 px-2 shadow-none" title="Decrease stock"><i class="fas fa-minus"></i></button>
                                                 <input type="number" name="qty_change" value="1" class="form-control qty-input border-0 bg-transparent fw-bold" min="1">
-                                                <button name="type" value="add" class="btn btn-link text-success p-0 px-2 shadow-none"><i class="fas fa-plus"></i></button>
+                                                <button type="submit" name="type" value="add" class="btn btn-link text-success p-0 px-2 shadow-none" title="Increase stock"><i class="fas fa-plus"></i></button>
                                             </div>
 
                                             <div class="input-group input-group-sm" style="width: 130px;">
@@ -118,7 +118,7 @@ $items = $pdo->query($sql)->fetchAll();
                                                 <input type="number" name="ticket_id" class="form-control bg-white border-start-0 ps-0" placeholder="Ticket" style="font-size: 0.8rem;" value="<?php echo htmlspecialchars($pre_ticket_id); ?>">
                                             </div>
                                             
-                                            <button type="submit" name="quick_update" class="btn btn-sm btn-dark rounded-3 px-3 shadow-sm">
+                                            <button type="submit" name="quick_update" value="1" class="btn btn-sm btn-dark rounded-3 px-3 shadow-sm">
                                                 <i class="fas fa-check"></i>
                                             </button>
                                         </form>

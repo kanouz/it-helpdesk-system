@@ -394,6 +394,27 @@ try {
                     <?php endif; ?>
                 </div>
             </div>
+
+            <!-- NEW: Customer Rating & Feedback Section for Closed Tickets -->
+            <?php if ($ticket['status'] === 'closed' && $ticket['rating'] !== null): ?>
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-header bg-white py-3 border-0">
+                    <h6 class="fw-bold mb-0"><i class="fas fa-star text-warning me-2"></i>Employee Rating & Feedback</h6>
+                </div>
+                <div class="card-body px-4 pb-4">
+                    <div class="d-flex align-items-center mb-2">
+                        <strong class="me-2"><?php echo (int)$ticket['rating']; ?>/5</strong>
+                        <?php for ($i = 1; $i <= 5; $i++): ?>
+                            <i class="fas fa-star <?php echo $i <= (int)$ticket['rating'] ? 'text-warning' : 'text-muted'; ?> me-1"></i>
+                        <?php endfor; ?>
+                    </div>
+                    <div class="bg-light rounded-3 p-3 small">
+                        <?php echo $ticket['closure_notes'] !== '' ? nl2br(htmlspecialchars($ticket['closure_notes'])) : 'No written feedback provided.'; ?>
+                    </div>
+                </div>
+            </div>
+            <?php endif; ?>
+
         </div>
     </div>
 </div>
