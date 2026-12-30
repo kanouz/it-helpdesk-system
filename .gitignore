@@ -8,6 +8,8 @@
 /assets/uploads/profiles/*
 !/assets/uploads/tickets/.gitkeep
 !/assets/uploads/profiles/.gitkeep
+/assets/uploads/user_* 
+/assets/uploads/
 
 # OS generated files
 .DS_Store
